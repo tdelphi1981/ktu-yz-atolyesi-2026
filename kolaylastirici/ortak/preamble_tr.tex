@@ -1,0 +1,74 @@
+% =====================================================================
+%  Türkçe LaTeX preamble — KTÜ Yapay Zekâ Atölyesi (12 May 2026)
+%  Önemli: babel'de shorthands=off ZORUNLU
+% =====================================================================
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[turkish,shorthands=off]{babel}
+% --- Modern font: IBM Plex Sans + Plex Mono (TeX Live, pdflatex uyumlu) ---
+\usepackage[sfdefault]{plex-sans}
+\usepackage{plex-mono}
+\usepackage{microtype}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=ktulacivert, urlcolor=ktuaccent, citecolor=ktuaccent}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tcolorbox}
+\tcbuselibrary{listings,skins,breakable}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{fontawesome5}
+
+% Listings ayarları — Python kod blokları için (IBM Plex Mono)
+\lstdefinestyle{pythonkod}{
+  language=Python,
+  basicstyle=\fontfamily{IBMPlexMono-TLF}\selectfont\footnotesize,
+  keywordstyle=\color{ktulacivert}\bfseries,
+  commentstyle=\color{gray}\itshape,
+  stringstyle=\color{ktuaccent},
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  stepnumber=1,
+  showstringspaces=false,
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{ktuaccent!40},
+  backgroundcolor=\color{ktulacivert!3},
+  inputencoding=utf8,
+  extendedchars=true,
+  literate=
+    {ç}{{\c c}}1 {Ç}{{\c C}}1
+    {ş}{{\c s}}1 {Ş}{{\c S}}1
+    {ı}{{\i}}1   {İ}{{\.I}}1
+    {ğ}{{\u g}}1 {Ğ}{{\u G}}1
+    {ü}{{\"u}}1  {Ü}{{\"U}}1
+    {ö}{{\"o}}1  {Ö}{{\"O}}1,
+}
+
+\lstdefinestyle{bashkod}{
+  language=bash,
+  basicstyle=\fontfamily{IBMPlexMono-TLF}\selectfont\footnotesize\color{white},
+  backgroundcolor=\color{ktulacivert},
+  keywordstyle=\color{white}\bfseries,
+  commentstyle=\color{ktuaccent!60!white}\itshape,
+  showstringspaces=false,
+  breaklines=true,
+  frame=none,
+  framesep=6pt,
+  xleftmargin=8pt,
+  xrightmargin=6pt,
+  inputencoding=utf8,
+  extendedchars=true,
+  literate=
+    {ç}{{\c c}}1 {Ç}{{\c C}}1
+    {ş}{{\c s}}1 {Ş}{{\c S}}1
+    {ı}{{\i}}1   {İ}{{\.I}}1
+    {ğ}{{\u g}}1 {Ğ}{{\u G}}1
+    {ü}{{\"u}}1  {Ü}{{\"U}}1
+    {ö}{{\"o}}1  {Ö}{{\"O}}1,
+}

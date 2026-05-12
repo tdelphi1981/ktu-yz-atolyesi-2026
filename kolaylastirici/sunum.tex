@@ -1,0 +1,608 @@
+\documentclass[aspectratio=169, 11pt]{beamer}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[turkish,shorthands=off]{babel}
+\usepackage[sfdefault]{plex-sans}
+\usepackage{plex-mono}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,listings,breakable}
+\usepackage{listings}
+\usepackage{booktabs}
+\usepackage{fontawesome5}
+\usepackage{tikz}
+\usetikzlibrary{positioning, shapes.geometric, arrows.meta, calc}
+
+% ===== KTÜ renk paleti (afişten) =====
+\definecolor{ktulacivert}{HTML}{0A1E4A}
+\definecolor{ktuaccent}{HTML}{4A6FB0}
+\definecolor{ktualtin}{HTML}{D4A847}
+\definecolor{ktugri}{HTML}{F2F3F7}
+\definecolor{ktuyazi}{HTML}{1B1F2A}
+\definecolor{ktuyesil}{HTML}{2E7D4F}
+\definecolor{ktuuyari}{HTML}{B23A48}
+
+% ===== Beamer tema (özel) =====
+\useoutertheme{infolines}
+\useinnertheme{rectangles}
+\setbeamertemplate{navigation symbols}{}
+
+\setbeamercolor{normal text}{fg=ktuyazi, bg=white}
+\setbeamercolor{structure}{fg=ktulacivert}
+\setbeamercolor{title}{fg=white, bg=ktulacivert}
+\setbeamercolor{frametitle}{fg=white, bg=ktulacivert}
+\setbeamercolor{author}{fg=white}
+\setbeamercolor{institute}{fg=white}
+\setbeamercolor{date}{fg=white}
+\setbeamercolor{block title}{fg=white, bg=ktulacivert}
+\setbeamercolor{block body}{fg=ktuyazi, bg=ktugri}
+\setbeamercolor{itemize item}{fg=ktuaccent}
+\setbeamercolor{itemize subitem}{fg=ktuaccent}
+\setbeamercolor{section in toc}{fg=ktulacivert}
+\setbeamercolor{footline}{fg=white, bg=ktulacivert}
+\setbeamercolor{author in head/foot}{fg=white, bg=ktulacivert}
+\setbeamercolor{title in head/foot}{fg=white, bg=ktulacivert}
+\setbeamercolor{date in head/foot}{fg=white, bg=ktulacivert}
+
+\setbeamerfont{frametitle}{size=\large, series=\bfseries}
+\setbeamerfont{title}{size=\Huge, series=\bfseries}
+
+% Frame title özelleştirme (üst kalın şerit)
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip
+  \begin{beamercolorbox}[wd=\paperwidth, ht=2.6ex, dp=1.2ex, leftskip=0.8cm]{frametitle}
+    \insertframetitle%
+  \end{beamercolorbox}%
+  \vskip-0.3ex
+  {\color{ktuaccent}\hrule height 1.5pt}
+}
+
+% Listings stili
+\lstdefinestyle{pythonkod}{
+  language=Python,
+  basicstyle=\fontfamily{IBMPlexMono-TLF}\selectfont\scriptsize,
+  keywordstyle=\color{ktulacivert}\bfseries,
+  commentstyle=\color{gray}\itshape,
+  stringstyle=\color{ktuaccent},
+  numbers=none,
+  showstringspaces=false,
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{ktuaccent!40},
+  backgroundcolor=\color{ktulacivert!3},
+  inputencoding=utf8,
+  extendedchars=true,
+  literate=
+    {ç}{{\c c}}1 {Ç}{{\c C}}1
+    {ş}{{\c s}}1 {Ş}{{\c S}}1
+    {ı}{{\i}}1   {İ}{{\.I}}1
+    {ğ}{{\u g}}1 {Ğ}{{\u G}}1
+    {ü}{{\"u}}1  {Ü}{{\"U}}1
+    {ö}{{\"o}}1  {Ö}{{\"O}}1,
+}
+
+\lstdefinestyle{bashkod}{
+  language=bash,
+  basicstyle=\fontfamily{IBMPlexMono-TLF}\selectfont\scriptsize\color{white},
+  backgroundcolor=\color{ktulacivert},
+  showstringspaces=false,
+  breaklines=true,
+  frame=none,
+  framesep=4pt,
+  xleftmargin=6pt,
+  xrightmargin=4pt,
+  inputencoding=utf8,
+  extendedchars=true,
+  literate=
+    {ç}{{\c c}}1 {Ç}{{\c C}}1
+    {ş}{{\c s}}1 {Ş}{{\c S}}1
+    {ı}{{\i}}1   {İ}{{\.I}}1
+    {ğ}{{\u g}}1 {Ğ}{{\u G}}1
+    {ü}{{\"u}}1  {Ü}{{\"U}}1
+    {ö}{{\"o}}1  {Ö}{{\"O}}1,
+}
+
+% Prompt kutusu makro
+\newtcolorbox{promptbox}{
+  enhanced, breakable,
+  colback=ktulacivert!4, colframe=ktulacivert,
+  fonttitle=\bfseries\color{white},
+  coltitle=white,
+  title={\faTerminal\ Claude Code'a verilecek prompt},
+  attach boxed title to top left={xshift=4mm, yshift=-2mm},
+  boxed title style={colback=ktulacivert, sharp corners, boxrule=0pt},
+  fontupper=\ttfamily\scriptsize,
+  arc=2mm, boxrule=0.6pt,
+  left=3mm, right=3mm, top=2mm, bottom=2mm,
+}
+
+\title{Akademik Görselleştirme ve İçerik Üretimi}
+\subtitle{Tek-araç akışı: Claude Code ile uçtan uca}
+\author{Dr.\ Öğr.\ Üyesi Tolga \textsc{Berber}}
+\institute{Karadeniz Teknik Üniversitesi}
+\date{12 Mayıs 2026 \ ·\ KTÜ Yapay Zekâ Atölyesi}
+
+\begin{document}
+
+% ===================== KAPAK =====================
+{\setbeamertemplate{footline}{}
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture, overlay]
+  \fill[ktulacivert] (current page.south west) rectangle (current page.north east);
+  \node[anchor=north west, text=white, align=left] at ([xshift=0.9cm, yshift=-0.9cm]current page.north west)
+    {\footnotesize KTÜ Yapay Zekâ Atölyesi \ ·\ 12 Mayıs 2026 \ ·\ KTÜ TTM};
+  \node[anchor=west, text=white, align=left] at ([xshift=0.9cm, yshift=0.6cm]current page.west)
+    {\huge\bfseries Akademik Görselleştirme\\[2mm]
+     \huge\bfseries ve İçerik Üretimi\\[6mm]
+     \large\mdseries Tek-araç akışı: Claude Code ile uçtan uca};
+  \node[anchor=south west, text=white, align=left] at ([xshift=0.9cm, yshift=0.9cm]current page.south west)
+    {\small Dr.\ Öğr.\ Üyesi Tolga BERBER\\[1mm]
+     \small Karadeniz Teknik Üniversitesi};
+  \node[anchor=south east, text=ktualtin, align=right] at ([xshift=-0.9cm, yshift=0.9cm]current page.south east)
+    {\small 11:00 -- 12:00};
+\end{tikzpicture}
+\end{frame}}
+
+% ===================== BÖLÜM 0 — ÇERÇEVELEME =====================
+
+\begin{frame}{Bu oturumda ne yapacağız?}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.55\textwidth}
+\textbf{60 dakikada, tek terminalden:}
+\begin{itemize}
+  \item Veri indirme (sklearn + URL'den UCI)
+  \item Uygulama: train/test $\to$ çapraz doğrulama
+  \item Görselleştirme (matplotlib + TikZ)
+  \item Hata düzeltme: metinsel + görsel
+\end{itemize}
+\vspace{3mm}
+\textbf{Tek araç:} \textcolor{ktulacivert}{\faTerminal\ \texttt{claude}}
+\end{column}
+\begin{column}{0.45\textwidth}
+\begin{block}{Hedef}
+Bir aracın uzmanı olmak değil; \textbf{bir akademik iş akışının uçtan uca AI-destekli olarak} nasıl yürüdüğünü deneyimletmek.
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Akışımız --- 60 dakika, 5 uygulama}
+\centering
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Saat} & \textbf{Süre} & \textbf{Uygulama} & \textbf{Çıktı} \\
+\midrule
+11:00--11:05 & 5 dk  & Açılış & --- \\
+11:05--11:13 & 8 dk  & 1.\ Veri indirme & \texttt{01\_veri\_indirme.py} \\
+11:13--11:23 & 10 dk & 2.\ Promptla evrim (train/test $\to$ CV) & kutu grafiği \\
+11:23--11:35 & 12 dk & 3.\ Diyagram (TikZ + Mermaid) & 2 akış şeması \\
+11:35--11:43 & 8 dk  & 4.\ Konu analizi (TF-IDF + LDA) & bar grafiği \\
+11:43--11:51 & 8 dk  & 5.\ PNG $\to$ TikZ (veri elimizde) & vektör çizim \\
+11:51--11:57 & 6 dk  & 6.\ PNG $\to$ TikZ (veri yok) & TikZ + tahmin \\
+11:57--12:00 & 3 dk  & Kapanış & --- \\
+\bottomrule
+\end{tabular}\\[4mm]
+{\small \textcolor{ktulacivert}{\textbf{Tutamacımız:}} her uygulama tek prompt + tek komut.}
+\end{frame}
+
+% ===================== TOKEN KAVRAMI =====================
+
+\begin{frame}{Önce kısa bir kavram: \emph{token}}
+\textbf{Token} = yapay zekânın ``okuduğu'' en küçük birim. Bir kelime, bir kelime parçası, hatta bir noktalama olabilir.\\[3mm]
+\begin{center}
+\begin{tikzpicture}[every node/.style={font=\small\ttfamily}]
+\node[fill=ktulacivert, text=white, rounded corners=2pt, inner sep=4pt] (a) at (0,0)    {Kanser};
+\node[fill=ktuaccent,  text=white, rounded corners=2pt, inner sep=4pt, right=1mm of a]      (b) {tedavi};
+\node[fill=ktualtin,   text=ktulacivert, rounded corners=2pt, inner sep=4pt, right=1mm of b] (c) {sinde};
+\node[fill=ktuyesil,   text=white, rounded corners=2pt, inner sep=4pt, right=1mm of c]       (d) {mikro};
+\node[fill=ktulacivert,text=white, rounded corners=2pt, inner sep=4pt, right=1mm of d]       (e) {biyom};
+\node[fill=ktuaccent,  text=white, rounded corners=2pt, inner sep=4pt, right=1mm of e]       (f) {un};
+\node[fill=ktualtin,   text=ktulacivert, rounded corners=2pt, inner sep=4pt, right=1mm of f] (g) {rol\"u};
+\end{tikzpicture}\\[1mm]
+{\footnotesize ``Kanser tedavisinde mikrobiyomun rolü'' $\;\to\;$ \textbf{7 token}}
+\end{center}
+\vspace{2mm}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.5\textwidth}
+\textbf{Neden önemli?}
+\begin{itemize}\setlength\itemsep{1pt}
+  \item Model ``düşünme alanı'' = \emph{bağlam penceresi} (Claude için $\sim$200K--1M token).
+  \item Token uzun = pahalı + dikkat dağılır.
+  \item Türkçe kelimeler genelde daha çok token'a bölünür.
+\end{itemize}
+\end{column}
+\begin{column}{0.5\textwidth}
+\textbf{Pratik sonuç}
+\begin{itemize}\setlength\itemsep{1pt}
+  \item İyi prompt = \emph{net hedef + az gereksiz kelime}.
+  \item Uzun belgeyi tek seferde göndermek mümkün --- ama önemli kısmı işaretlemek daha iyi sonuç verir.
+  \item ``Şu dosyayı oku, sonra şunu yap'' → Claude Code dosyayı sizin için \emph{tokenize} eder.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Neden Claude Code?}
+\begin{itemize}
+  \item Terminal'de yaşar --- dosyalarınızı okur, yazar, çalıştırır.
+  \item Bağlam: önceki yazdığını ve çalıştırdığını hatırlar.
+  \item \texttt{!\ uv run \dots}, \texttt{@dosya} ile kabuk + dosya entegrasyonu.
+  \item \texttt{/init} ile projeyi otomatik tarar (\texttt{CLAUDE.md}).
+\end{itemize}
+\vspace{4mm}
+\begin{lstlisting}[style=bashkod]
+$ cd materyal
+$ claude          # oturum başlar
+> 01_veri_indirme.py'yi yaz, sklearn'den 3 veri kümesi...
+\end{lstlisting}
+\end{frame}
+
+% ===================== BÖLÜM 1 — VERİ İNDİRME =====================
+
+\begin{frame}{Uygulama 1 --- Veri indirme}
+\centering
+\Large \textcolor{ktulacivert}{\textbf{4 veri kümesi · 2 kaynak · 1 prompt}}\\[2mm]
+\begin{tikzpicture}[every node/.style={font=\small}]
+  % --- Üst kaynak kutuları ---
+  \node[draw, rounded corners, fill=ktulacivert, text=white, font=\small\bfseries,
+        minimum width=3.8cm, minimum height=0.9cm]
+    (sklearn) at (-3.2,0) {sklearn yerleşik};
+  \node[draw, rounded corners, fill=ktuaccent, text=white, font=\small\bfseries,
+        minimum width=3.8cm, minimum height=0.9cm]
+    (uci) at (3.2,0) {UCI ML (URL)};
+
+  % --- Liste etiketleri ---
+  \node[align=center, text=ktuyazi, font=\footnotesize, anchor=north]
+    (s1) at ($(sklearn.south) + (0,-0.25)$)
+    {\texttt{breast\_cancer}\\\texttt{wine}\\\texttt{diabetes}};
+  \node[align=center, text=ktuyazi, font=\footnotesize, anchor=north]
+    (u1) at ($(uci.south) + (0,-0.25)$)
+    {\texttt{heart\_disease}\\\scriptsize(processed.cleveland)};
+
+  % --- Alt ortak yapı kutusu ---
+  \node[draw, rounded corners, fill=ktualtin, text=ktulacivert, font=\small\bfseries,
+        minimum width=9.5cm, minimum height=1.1cm]
+    (df) at (0,-3.8) {Ortak yapı: \texttt{VeriKumesi(ad, X, y, görev)}};
+
+  % --- Oklar ---
+  \draw[-{Stealth}, thick, ktulacivert!70]
+    (s1.south) -- ($(df.north) + (-3.2,0)$);
+  \draw[-{Stealth}, thick, ktulacivert!70]
+    (u1.south) -- ($(df.north) + (3.2,0)$);
+\end{tikzpicture}
+\end{frame}
+
+\begin{frame}[fragile]{Prompt 1 --- Veri indirme}
+\begin{promptbox}
+materyal/kod/ klasöründe Python ile çalışıyoruz. uv kullanıyorum. Şu işi yapan bir betik yaz:\\[1mm]
+1) sklearn'den load\_breast\_cancer, load\_wine, load\_diabetes ile üç veri kümesini yükle.\\
+2) UCI Heart Disease (processed.cleveland) verisini URL'den indir, NaN'leri at, hedefi 0/1'e indirgen.\\
+3) Ortak bir dataclass'ta (VeriKumesi) tut.\\
+4) veri\_kumelerini\_yukle() listede döndürsün.\\[1mm]
+Dosya adı: 01\_veri\_indirme.py
+\end{promptbox}
+\end{frame}
+
+\begin{frame}[fragile]{Veri indirme --- canlı çıktı}
+\begin{lstlisting}[style=bashkod]
+$ uv run 01_veri_indirme.py
+Yüklenen veri kümeleri
+------------------------------------------------------------
+breast_cancer       örnek= 569  öznitelik= 30  görev=siniflandirma
+wine                örnek= 178  öznitelik= 13  görev=siniflandirma
+diabetes            örnek= 442  öznitelik= 10  görev=regresyon
+heart_disease       örnek= 297  öznitelik= 13  görev=siniflandirma
+------------------------------------------------------------
+Toplam: 4 veri kümesi
+\end{lstlisting}
+\begin{block}{Dikkat}
+İnternet kesintisi olsa? Claude Code \texttt{try/except} ekledi --- biz istemedik, akademik demolarda bunu tahmin etti. \textbf{İyi prompt = iyi tahmin.}
+\end{block}
+\end{frame}
+
+% ===================== BÖLÜM 2 — UYGULAMA =====================
+
+\begin{frame}{Uygulama 2 --- Promptla evrim}
+\centering
+\Large\textcolor{ktulacivert}{\textbf{train/test} \ $\longrightarrow$ \ \textbf{5-fold cross\_val}}\\[4mm]
+\vspace{6mm}
+\begin{tikzpicture}[every node/.style={font=\small, align=center}]
+  \node[draw, fill=ktugri, rounded corners, minimum width=4cm, minimum height=2cm]
+    (a) {\textbf{Adım 1}\\80/20 train\_test\_split\\$\Rightarrow$ tek skor};
+  \node[draw, fill=ktulacivert, text=white, rounded corners, right=15mm of a, minimum width=4cm, minimum height=2cm]
+    (b) {\textbf{Adım 2}\\5-fold CV\\$\Rightarrow$ dağılım};
+  \draw[-{Stealth}, ultra thick, ktuaccent] (a) -- (b) node[midway, above, text=ktulacivert]{\small \textbf{Prompt 3}};
+\end{tikzpicture}\\[5mm]
+\small Aynı kod, tek bir promptla \textbf{istatistiksel olarak çok daha sağlam}.
+\end{frame}
+
+\begin{frame}{Önce: tek skor (kötü tahmin)}
+\centering
+\includegraphics[width=0.82\linewidth]{gorseller/02_basit_skorlar.png}\\[2mm]
+\small{Diabetes: $R^2=0{,}45$ --- \emph{bir} bölme. Bu sayı yayına gider mi?}
+\end{frame}
+
+\begin{frame}[fragile]{Prompt 3 --- Dönüşüm (atölyenin can alıcı promptu)}
+\begin{promptbox}
+Bu dosya tek seferlik train/test split ile çalışıyor; bir veri seçimine duyarlı olduğu için sonuçlar yanıltıcı olabilir. Bunu 5-fold çapraz doğrulamaya dönüştür:\\[1mm]
+$\bullet$ StratifiedKFold (sınıflandırma), KFold (regresyon), n=5, random\_state=42.\\
+$\bullet$ cross\_val\_score ile ortalama ve std yazdır.\\
+$\bullet$ Görseli kutu grafiğine çevir; katları jitter'la nokta olarak da bindir.\\
+$\bullet$ KTÜ renk paleti, Türkçe etiket, dpi=180.\\
+$\bullet$ Dosya adı: 03\_capraz\_dogrulama.py
+\end{promptbox}
+\end{frame}
+
+\begin{frame}{Sonra: 5-fold CV dağılımı}
+\centering
+\includegraphics[width=0.9\linewidth]{gorseller/03_cv_kutu.png}
+\end{frame}
+
+\begin{frame}{Diabetes: tek skor mu, dağılım mı?}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.5\textwidth}
+\textbf{Tek seferlik (80/20)}\\[1mm]
+$R^2 = 0{,}45$
+\vspace{4mm}
+\begin{itemize}
+  \item Tek sayı.
+  \item Hangi bölme seçildi belirsiz.
+  \item Yayında okuyucu doğrulayamaz.
+\end{itemize}
+\end{column}
+\begin{column}{0.5\textwidth}
+\textbf{5-fold CV}\\[1mm]
+$R^2 = 0{,}48 \,\pm\, 0{,}09$\\[1mm]
+Katlar: $[0{,}45,\ 0{,}57,\ 0{,}39,\ 0{,}58,\ 0{,}39]$
+\vspace{4mm}
+\begin{itemize}
+  \item Dağılım var.
+  \item Aralık $\approx 0{,}19$ --- önemli sinyal.
+  \item Yayında istatistik raporlanabilir.
+\end{itemize}
+\end{column}
+\end{columns}
+\vspace{4mm}
+\begin{block}{}
+\centering ``Tek skor 0,45'' demek, $[0{,}39,\,0{,}58]$ dağılımının küçük bir penceresinden bakmaktır.
+\end{block}
+\end{frame}
+
+% ===================== BÖLÜM 3 — DİYAGRAM ÜRETİMİ =====================
+
+\begin{frame}{Uygulama 3 --- Diyagram üretimi}
+\centering
+\Large\textcolor{ktulacivert}{\textbf{Aynı akış · iki paradigma}}\\[6mm]
+\begin{tikzpicture}[every node/.style={font=\small, align=center}]
+  \node[draw, fill=ktulacivert, text=white, rounded corners, minimum width=4.4cm, minimum height=2cm]
+    (a) {\textbf{TikZ}\\\scriptsize Kontrollü, vektör\\\scriptsize Tezde / yayında};
+  \node[draw, fill=ktualtin, text=ktulacivert, rounded corners, right=15mm of a, minimum width=4.4cm, minimum height=2cm]
+    (b) {\textbf{Mermaid}\\\scriptsize Semantik, kısa\\\scriptsize Notion / GitHub'da};
+\end{tikzpicture}\\[5mm]
+{\small Her ikisi de \emph{kaynak kod} --- Git'te versiyonlanır, AI ile düzenlenir.}
+\end{frame}
+
+\begin{frame}[fragile]{Prompt 5 \& 6 --- TikZ ve Mermaid}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.49\textwidth}
+\begin{promptbox}
+Bu atölyenin akışını standalone bir TikZ flowchart .tex dosyası olarak çiz, KTÜ teması:\\
+Başla → Uyg.1 → ... → Bitir. Türkçe etiket. Yeni uygulamalar altın rengi.\\
+\texttt{kod/06\_akis\_semasi.tex}; sonra pdflatex.
+\end{promptbox}
+\end{column}
+\begin{column}{0.49\textwidth}
+\begin{promptbox}
+Aynı akışın Mermaid sürümü (flowchart TD). themeVariables ile aynı palet, classDef ile yeni'leri vurgula.\\
+\texttt{kod/07\_akis\_semasi.mmd}; sonra \texttt{npx mmdc -i ... -o ...png}.
+\end{promptbox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{TikZ vs Mermaid --- aynı akış}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{0.42\textwidth}
+\centering
+\includegraphics[height=6.2cm]{gorseller/akis_semasi.pdf}\\[1mm]
+{\small \textbf{TikZ} --- vektör, tezde}
+\end{column}
+\begin{column}{0.56\textwidth}
+\centering
+\includegraphics[height=6.2cm]{gorseller/akis_semasi_mermaid.png}\\[1mm]
+{\small \textbf{Mermaid} --- kod, blog/Notion'da}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ===================== BÖLÜM 4 — KONU ANALİZİ =====================
+
+\begin{frame}{Uygulama 4 --- Basit konu analizi}
+\centering
+\Large\textcolor{ktulacivert}{\textbf{Metin koleksiyonu \ $\to$ \ otomatik konular}}\\[5mm]
+\begin{tikzpicture}[every node/.style={font=\small, align=center}, node distance=10mm]
+  \node[draw, fill=ktugri, rounded corners, minimum width=3.5cm, minimum height=1.4cm]
+    (a) {1771 belge\\\scriptsize sci.med + sci.space\\\scriptsize + comp.graphics};
+  \node[draw, fill=ktuaccent, text=white, rounded corners, right=of a, minimum width=3cm, minimum height=1.4cm]
+    (b) {TF-IDF\\\scriptsize 1000 öznitelik};
+  \node[draw, fill=ktulacivert, text=white, rounded corners, right=of b, minimum width=3cm, minimum height=1.4cm]
+    (c) {LDA\\\scriptsize 3 konu};
+  \node[draw, fill=ktualtin, text=ktulacivert, rounded corners, right=of c, minimum width=3cm, minimum height=1.4cm]
+    (d) {Top-10 \\ \scriptsize kelime/konu};
+  \draw[-{Stealth}, thick, ktulacivert] (a) -- (b);
+  \draw[-{Stealth}, thick, ktulacivert] (b) -- (c);
+  \draw[-{Stealth}, thick, ktulacivert] (c) -- (d);
+\end{tikzpicture}
+\end{frame}
+
+\begin{frame}[fragile]{Prompt 7 --- Konu analizi}
+\begin{promptbox}
+materyal/kod/ içinde 05\_konu\_analizi.py yaz:\\[1mm]
+$\bullet$ fetch\_20newsgroups: sci.med + sci.space + comp.graphics. Header/footer/quote çıkar.\\
+$\bullet$ TfidfVectorizer(max\_features=1000, stop\_words='english', min\_df=3, max\_df=0.85).\\
+$\bullet$ LatentDirichletAllocation(n\_components=3, random\_state=42).\\
+$\bullet$ Her konu için top-10 kelime + normalize oran.\\
+$\bullet$ 3 panelli yatay bar grafiği, KTÜ paleti, dpi=180. gorseller/05\_konu\_analizi.png
+\end{promptbox}
+\end{frame}
+
+\begin{frame}{Konu analizi --- çıktı}
+\centering
+\includegraphics[width=0.95\linewidth]{gorseller/05_konu_analizi.png}\\[2mm]
+{\small Konu 2 = uzay/NASA, Konu 3 = görsel/dosya, Konu 1 = sci.med (gündelik konuşma kalıbı)}
+\end{frame}
+
+% ===================== BÖLÜM 5 — PNG → TikZ =====================
+
+\begin{frame}{Uygulama 5 --- Görsel kalite}
+\centering
+\Large\textcolor{ktulacivert}{\textbf{Düşük DPI PNG \ $\longrightarrow$ \ TikZ vektörü}}\\[4mm]
+\vspace{4mm}
+\begin{tikzpicture}[every node/.style={font=\small, align=center}]
+  \node[draw, fill=ktuuyari!10 ! white, rounded corners, minimum width=4cm, minimum height=1.8cm, ]
+    (a) {\textbf{Önce}\\60 DPI raster\\Eksik etiket\\Pikselli};
+  \node[draw, fill=ktuyesil!10, rounded corners, right=15mm of a, minimum width=4cm, minimum height=1.8cm]
+    (b) {\textbf{Sonra}\\TikZ + pgfplots\\Türkçe etiket\\Vektörel};
+  \draw[-{Stealth}, ultra thick, ktuaccent] (a) -- (b) node[midway, above, text=ktulacivert]{\small \textbf{Prompt 4}};
+\end{tikzpicture}\\[6mm]
+\small Hata düzeltme = metinsel (eksik etiket) + görsel (raster $\to$ vektör)
+\end{frame}
+
+\begin{frame}{Önce: ham PNG (yayına gitmez)}
+\centering
+\fbox{\includegraphics[width=0.55\linewidth]{gorseller/ornek_dusuk_dpi.png}}\\[3mm]
+{\small 60 DPI · etiket yok · başlık yok · 8 bin (dağılım kayboldu)}
+\end{frame}
+
+\begin{frame}[fragile]{Prompt 4 --- Görseli düzelt}
+\begin{promptbox}
+Şu resme bak: gorseller/ornek\_dusuk\_dpi.png. 60 DPI, eksen etiketleri yok, raster --- yayına gitmez. Bu histogramı aynı veriyle (breast\_cancer 'mean radius') TikZ + pgfplots ile yeniden çiz:\\[1mm]
+$\bullet$ Türkçe eksen etiketi, başlık, n bilgisi, ortalama çizgisi.\\
+$\bullet$ 20 bin, KTÜ lacivert dolgu, beyaz kenar.\\
+$\bullet$ Bağımsız derlenebilir standalone .tex.\\
+$\bullet$ Veriyi yükleyiciden al, bin değerlerini pgfplots koordinatı olarak göm.\\
+$\bullet$ gorseller/ornek\_tikz.tex olarak kaydet ve derle.
+\end{promptbox}
+\end{frame}
+
+\begin{frame}{Sonra: TikZ vektör (yayına hazır)}
+\centering
+\includegraphics[height=0.72\textheight, keepaspectratio]{gorseller/ornek_tikz.pdf}
+\end{frame}
+
+\begin{frame}{Karşılaştırma --- aynı veri, iki dünya}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.5\textwidth}
+\centering
+\fbox{\includegraphics[height=4.6cm, keepaspectratio]{gorseller/ornek_dusuk_dpi.png}}\\[1mm]
+{\small \textbf{PNG · 60 DPI} --- yayında piksel ayrışır.}
+\end{column}
+\begin{column}{0.5\textwidth}
+\centering
+\fbox{\includegraphics[height=4.6cm, keepaspectratio]{gorseller/ornek_tikz.pdf}}\\[1mm]
+{\small \textbf{TikZ · vektör} --- sınırsız büyütülebilir, etiketler net.}
+\end{column}
+\end{columns}
+\vspace{2mm}
+\begin{center}
+\small\itshape Tek promptla aynı anda yükseldi: \textbf{format, etiket ve içerik}.
+\end{center}
+\end{frame}
+
+% ===================== ETİK & KAPANIŞ =====================
+
+% ===================== BÖLÜM 6 — VERİSİZ GRAFİK =====================
+
+\begin{frame}{Uygulama 6 --- Verisi olmayan bir grafiği TikZ'e çevirmek}
+\centering
+\Large \textcolor{ktulacivert}{\textbf{Sadece bir PNG var. Veri yok.}}\\[5mm]
+\begin{tikzpicture}[every node/.style={font=\small, align=center}, node distance=12mm]
+  \node[draw, fill=ktugri, rounded corners, minimum width=4cm, minimum height=1.6cm]
+    (a) {Düşük kaliteli PNG\\\scriptsize (Excel ekran görüntüsü,\\\scriptsize kaynak veri kayıp)};
+  \node[draw, fill=ktulacivert, text=white, rounded corners, right=of a, minimum width=4cm, minimum height=1.6cm]
+    (b) {Claude Code\\\scriptsize görsel okur,\\\scriptsize değerleri tahmin eder};
+  \node[draw, fill=ktualtin, text=ktulacivert, rounded corners, right=of b, minimum width=4cm, minimum height=1.6cm]
+    (c) {Yayın kalitesinde\\\scriptsize TikZ vektör çıktı};
+  \draw[-{Stealth}, thick, ktulacivert] (a) -- (b);
+  \draw[-{Stealth}, thick, ktulacivert] (b) -- (c);
+\end{tikzpicture}\\[5mm]
+{\small Tipik durumdur: bir tezde / makalede grafik var, \textbf{ham veriye erişiminiz yok}.}
+\end{frame}
+
+\begin{frame}[fragile]{Prompt 9 --- Görselden veri çıkar, yeniden çiz}
+\begin{promptbox}
+input/verisiz\_grafik.png dosyasına bak. İki çizgili bir Excel grafiği var (Expected Reliability ve Reliability $s=2$). Şunu yap:\\[1mm]
+$\bullet$ Görselden her noktanın yaklaşık değerini oku (üstteki sayı etiketleri zaten yazılı).\\
+$\bullet$ Aynı veriyle TikZ + pgfplots ile standalone .tex olarak yeniden çiz.\\
+$\bullet$ KTÜ teması: lacivert (Beklenen Güvenilirlik, kare), kırmızı (Güvenilirlik $s=2$, daire). Plex Sans.\\
+$\bullet$ Türkçeleştir: "Gelecekteki çalışma koşulundaki değişim (\%)", "Güvenilirlik".\\
+$\bullet$ Veri noktası etiketleri görünür olsun.\\
+$\bullet$ gorseller/verisiz\_tikz.tex olarak kaydet, derle.
+\end{promptbox}
+\end{frame}
+
+\begin{frame}{Verisiz $\to$ TikZ: önce/sonra}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{0.48\textwidth}
+\centering
+\fbox{\includegraphics[width=0.97\linewidth]{input/verisiz_grafik.png}}\\[1mm]
+{\small \textbf{Önce} — Excel PNG, ham veri yok}
+\end{column}
+\begin{column}{0.48\textwidth}
+\centering
+\fbox{\includegraphics[width=0.97\linewidth]{gorseller/verisiz_tikz.pdf}}\\[1mm]
+{\small \textbf{Sonra} — TikZ vektör, KTÜ paleti}
+\end{column}
+\end{columns}
+\vspace{2mm}
+\begin{block}{}
+\centering Aynı bilgi --- ama artık \emph{kaynak kodu sizin}, üstünde her şeyi değiştirebilirsiniz.
+\end{block}
+\end{frame}
+
+\begin{frame}{Sorumlu kullanım --- üç kural}
+\begin{enumerate}\setlength\itemsep{4mm}
+  \item \textbf{Sorumluluk sizdedir.}\\
+        AI bir ortak yazar değildir. Üretilen kodu \emph{okuyun, çalıştırın, doğrulayın}.
+  \item \textbf{Şeffaflık zorunludur.}\\
+        ICMJE/Nature/Elsevier 2024: yöntemde AI kullanımı belirtilmeli.\\
+        \emph{``Analiz Claude Code ile taslaklandı, yazar tarafından doğrulandı.''}
+  \item \textbf{Hassas veriyi yüklemeyin.}\\
+        Hasta verisi, yayımlanmamış sonuç, telifli figür --- AI'ya gitmez.
+\end{enumerate}
+\end{frame}
+
+\begin{frame}[fragile]{Hızlı referans --- Claude Code komutları}
+\begin{center}
+\small
+\begin{tabular}{ll}
+\toprule
+\textbf{Komut} & \textbf{Ne işe yarar} \\
+\midrule
+\texttt{claude} & Oturum başlatır \\
+\texttt{/help} & Tüm komutlar \\
+\texttt{/init} & \texttt{CLAUDE.md} oluşturur (projeyi tarar) \\
+\texttt{/clear} & Konuşmayı sıfırlar \\
+\texttt{/model} & Model değiştirir \\
+\texttt{!\ komut} & Tek seferlik kabuk komutu \\
+\texttt{@dosya} & Dosyayı bağlama dahil eder \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{frame}
+
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture, overlay]
+  \fill[ktulacivert] (current page.south west) rectangle (current page.north east);
+  \node[anchor=center, text=white, align=center] at (current page.center)
+    {{\Huge\bfseries Teşekkürler}\\[8mm]
+     {\large Sorular?}\\[10mm]
+     {\large\itshape Veriyle düşün, yapay zekâyla üret}\\[10mm]
+     {\small Dr.\ Öğr.\ Üyesi Tolga BERBER \ ·\ KTÜ}};
+\end{tikzpicture}
+\end{frame}
+
+\end{document}

@@ -1,0 +1,34 @@
+%% =====================================================================
+%% Atölye akışı — Mermaid flowchart sürümü
+%% Canlı demoda Claude Code bu dosyayı üretir.
+%% Render:
+%%   npx -y @mermaid-js/mermaid-cli mmdc -i 07_akis_semasi.mmd \
+%%       -o ../gorseller/akis_semasi_mermaid.png -b transparent -w 1400
+%% =====================================================================
+%%{init: {
+  "theme": "base",
+  "themeVariables": {
+    "primaryColor": "#0A1E4A",
+    "primaryTextColor": "#FFFFFF",
+    "primaryBorderColor": "#0A1E4A",
+    "lineColor": "#4A6FB0",
+    "secondaryColor": "#D4A847",
+    "tertiaryColor": "#F2F3F7",
+    "fontFamily": "IBM Plex Sans, sans-serif"
+  }
+}}%%
+flowchart TD
+    start([Başla<br/>claude oturumu]):::baslangic
+    u1[Uyg. 1<br/>Veri indirme<br/><i>sklearn + UCI</i>]:::uygulama
+    u2[Uyg. 2<br/>Promptla evrim<br/><i>train/test → 5-fold CV</i>]:::uygulama
+    u3[Uyg. 3<br/>Diyagram üretimi<br/><i>TikZ + Mermaid</i>]:::yeni
+    u4[Uyg. 4<br/>Konu analizi<br/><i>TF-IDF + LDA</i>]:::yeni
+    u5[Uyg. 5<br/>PNG → TikZ<br/><i>görsel kalite</i>]:::uygulama
+    bitis([Bitir<br/>yayın taslağı]):::bitis
+
+    start --> u1 --> u2 --> u3 --> u4 --> u5 --> bitis
+
+    classDef baslangic fill:#4A6FB0,stroke:#4A6FB0,color:#fff
+    classDef uygulama  fill:#0A1E4A,stroke:#0A1E4A,color:#fff
+    classDef yeni      fill:#D4A847,stroke:#D4A847,color:#0A1E4A
+    classDef bitis     fill:#2E7D4F,stroke:#2E7D4F,color:#fff

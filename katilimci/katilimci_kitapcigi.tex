@@ -1,0 +1,381 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{ortak/ktu_tema}
+\input{ortak/preamble_tr.tex}
+
+\usepackage[a4paper, margin=2.2cm, top=2.4cm, bottom=2.4cm]{geometry}
+\usepackage{parskip}
+
+\titleformat{\section}{\Large\bfseries\color{ktulacivert}}{\thesection.}{0.6em}{}[\color{ktuaccent}\titlerule]
+\titleformat{\subsection}{\large\bfseries\color{ktulacivert}}{}{0em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{ktulacivert}\textbf{Katılımcı El Kitapçığı}}
+\fancyhead[R]{\small\color{ktulacivert}KTÜ YZ Atölyesi · 12 Mayıs 2026}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{ktuaccent}\leaders\hrule height \headrulewidth\hfill}}
+
+% Tutorial yardımcı komutları
+\newcommand{\hedef}[1]{%
+  \par\smallskip\noindent\colorbox{ktulacivert!8}{%
+    \parbox{0.985\linewidth}{\textbf{\textcolor{ktulacivert}{\faBullseye~Hedef.}} #1}}\par\smallskip}
+\newcommand{\girdi}[1]{%
+  \par\noindent\colorbox{ktugri}{%
+    \parbox{0.985\linewidth}{\textbf{\textcolor{ktulacivert}{\faFolderOpen~Girdi.}} #1}}\par\smallskip}
+\newcommand{\adim}[2]{%
+  \par\smallskip\noindent{\bfseries\color{ktuaccent}\large Adım #1.}\ \textbf{#2}\par\smallskip}
+
+\begin{document}
+
+\thispagestyle{empty}
+\begin{tcolorbox}[enhanced, colback=ktulacivert, colframe=ktulacivert,
+                  arc=0pt, boxrule=0pt, left=10mm, right=10mm, top=10mm, bottom=10mm]
+\color{white}
+{\small KTÜ Yapay Zekâ Atölyesi · 12 Mayıs 2026 · 11:00--12:00 · KTÜ TTM}\\[2mm]
+{\Huge\bfseries Akademik Görselleştirme ve İçerik Üretimi}\\[3mm]
+{\Large Tek-araç akışı: Claude Code ile uçtan uca}\\[6mm]
+{\large Katılımcı El Kitapçığı --- Tutorial}\\[10mm]
+{\small Dr.\ Öğr.\ Üyesi Tolga BERBER\\
+Karadeniz Teknik Üniversitesi · KTÜ TTM}
+\end{tcolorbox}
+
+\vspace{4mm}
+
+\begin{notkutu}[title={Bu kitapçık nasıl kullanılır?}]
+Aşağıdaki beş uygulama \textbf{aynı terminal oturumunda} ardı sıra yapılır. Her uygulamanın yapısı sabittir:
+\begin{enumerate}[leftmargin=*, itemsep=1pt]
+  \item \textbf{Hedef} --- bu uygulamada neyi başaracağız.
+  \item \textbf{Girdi} --- elinizde ne var (önceki adımdan veya sıfırdan).
+  \item \textbf{Adımlar} --- yapılacaklar tek tek; her adımın kendi promptu/komutu var.
+  \item \textbf{Beklenen çıktı} --- ekrandan görmeniz gerekenler.
+  \item \textbf{Şunlara bakın} --- gözden kaçırmayın.
+  \item \textbf{Sık hatalar} --- olursa nasıl çözeceksiniz.
+\end{enumerate}
+Atölyede zaman dar, ama bu kitapçıkla evde aynı akışı baştan sonra tekrarlayabilirsiniz.
+\end{notkutu}
+
+\section{Hazırlık}
+
+\hedef{Üç komutu çalışır hale getirin: \texttt{uv}, \texttt{claude}, \texttt{pdflatex}.}
+
+\begin{lstlisting}[style=bashkod, caption={Kurulum --- macOS / Linux}]
+# 1) uv (Python paket yöneticisi)
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
+# 2) Claude Code (Node 18+ gerekli)
+npm install -g @anthropic-ai/claude-code
+
+# 3) Atölye paketleri
+cd materyal/kod
+uv venv
+uv pip install -r requirements.txt
+\end{lstlisting}
+
+\begin{ipucukutu}
+\texttt{uv run script.py} dediğinizde sanal ortamı aktive etmeye gerek kalmaz. \texttt{pip+venv+python} üçlüsünü tek komutta birleştirir, onlarca kat daha hızlıdır.
+\end{ipucukutu}
+
+\begin{uyarikutu}
+Claude Code bir \emph{ortak yazar} değildir. Üretilen kodu okuyun, çalıştırın, sonucu doğrulayın. Halüsinasyon her zaman olabilir.
+\end{uyarikutu}
+
+\section{Uygulama 1 --- Veri indirme}
+
+\hedef{Birden fazla veri kümesini tek bir Python yapısına dönüştürmek.}
+\girdi{Hiçbir şey. Sıfırdan başlıyoruz. Boş bir \texttt{materyal/kod/} klasörü.}
+
+\adim{1}{Claude Code'u başlatın}
+\texttt{materyal/} kökünde:
+\begin{lstlisting}[style=bashkod]
+$ claude
+\end{lstlisting}
+
+\adim{2}{Veri indirme promptunu yapıştırın}
+\begin{promptkutu}
+materyal/kod/ klasöründe Python ile çalışıyoruz. uv kullanıyorum. Şu işi yapan bir betik yaz:\\[1mm]
+1) sklearn'den load\_breast\_cancer, load\_wine, load\_diabetes ile üç veri kümesini yükle (as\_frame=True). Sınıflandırma/regresyon görevini etiketle.\\
+2) UCI Heart Disease (processed.cleveland) veri kümesini URL'den indir (urllib.request), sütun adlarını ver, eksik değerleri at, hedefi 0/1'e indirgen.\\
+3) Her veri kümesini ortak bir dataclass (VeriKumesi) içinde tut: ad, X (DataFrame), y (Series), görev.\\
+4) veri\_kumelerini\_yukle() fonksiyonunu listede döndürsün.\\[1mm]
+Dosya adı: 01\_veri\_indirme.py. Türkçe yorum yaz.
+\end{promptkutu}
+
+\adim{3}{Üretilen kodu çalıştırın}
+\begin{lstlisting}[style=bashkod]
+> ! uv run kod/01_veri_indirme.py
+\end{lstlisting}
+
+\subsection*{Beklenen çıktı}
+\begin{lstlisting}[style=bashkod]
+Yüklenen veri kümeleri
+------------------------------------------------------------
+breast_cancer       örnek= 569  öznitelik= 30  görev=siniflandirma
+wine                örnek= 178  öznitelik= 13  görev=siniflandirma
+diabetes            örnek= 442  öznitelik= 10  görev=regresyon
+heart_disease       örnek= 297  öznitelik= 13  görev=siniflandirma
+\end{lstlisting}
+
+\subsection*{Şunlara bakın}
+\begin{itemize}[leftmargin=*, itemsep=1pt]
+  \item URL'den indirme adımında Claude \texttt{try/except} ekledi mi? (İstemedik ama akademik demolarda internet kesintisini tahmin etti.)
+  \item \texttt{dataclass} ile sade bir veri yapısı kullandı mı?
+  \item Türkçe yorumlar yerinde mi?
+\end{itemize}
+
+\subsection*{Sık hatalar}
+\begin{itemize}[leftmargin=*, itemsep=1pt]
+  \item \texttt{ModuleNotFoundError: numpy} → \texttt{uv pip install -r kod/requirements.txt} eksik olabilir.
+  \item UCI URL yanıt vermez → \texttt{try/except} sayesinde diğer üç kümeyle devam eder. Demo kırılmaz.
+\end{itemize}
+
+\section{Uygulama 2 --- Promptla evrim: 5-fold çapraz doğrulama}
+
+\hedef{Tek seferlik train/test bölünmesinin yarattığı yanıltıcı tek skoru, çapraz doğrulamayla daha sağlam bir dağılıma çevirmek.}
+\girdi{Uygulama 1'den \texttt{01\_veri\_indirme.py}.}
+
+\adim{1}{Önce ``kötü'' versiyonu üretin}
+\begin{promptkutu}
+01\_veri\_indirme.py'yi içeri aktar. Her veri kümesi için train\_test\_split (80/20, stratify=sınıflandırmada) ile böl. StandardScaler + LogisticRegression (sınıflandırma) ya da LinearRegression (regresyon) pipeline'ı eğit. Test skorunu yazdır. Sonra bar grafiğiyle göster, KTÜ renk paleti (\#0A1E4A, \#4A6FB0), gorseller/02\_basit\_skorlar.png, dpi=180. Dosya adı: 02\_basit\_egitim\_test.py.
+\end{promptkutu}
+
+\begin{center}
+\includegraphics[width=0.7\linewidth]{gorseller/02_basit_skorlar.png}\\
+{\small\textbf{Şekil.} Tek seferlik skorlar --- diabetes $R^2=0{,}45$. Güvenir miyiz?}
+\end{center}
+
+\adim{2}{Sonra promptla \emph{evrim}}
+\begin{promptkutu}
+Bu dosya tek seferlik train/test split ile çalışıyor; bir veri seçimine duyarlı olduğu için sonuçlar yanıltıcı olabilir. Bunu 5-fold çapraz doğrulamaya dönüştür:\\[1mm]
+$\bullet$ StratifiedKFold (sınıflandırma), KFold (regresyon), n=5, random\_state=42.\\
+$\bullet$ cross\_val\_score ile ortalama ve std yazdır.\\
+$\bullet$ Görseli kutu grafiğine çevir; katları jitter'la nokta olarak da bindir.\\
+$\bullet$ KTÜ renk paleti, Türkçe etiket, dpi=180.\\
+$\bullet$ gorseller/03\_cv\_kutu.png. Dosya adı: 03\_capraz\_dogrulama.py.\\[1mm]
+Sonunda hangi veri kümesinde tek-skor ile CV ortalaması arasındaki en büyük fark nerede özetle.
+\end{promptkutu}
+
+\begin{center}
+\includegraphics[width=0.85\linewidth]{gorseller/03_cv_kutu.png}\\
+{\small\textbf{Şekil.} 5-fold CV --- diabetes $R^2=0{,}48\pm0{,}09$, kat aralığı $[0{,}39,\,0{,}58]$.}
+\end{center}
+
+\subsection*{Şunlara bakın}
+\begin{itemize}[leftmargin=*, itemsep=1pt]
+  \item Tek-skor ``0,45'' deyince, dağılımın küçük bir penceresinden bakmış oluyoruz.
+  \item Kutu grafiğinin yüksekliği veri kümesinin \emph{istatistiksel istikrarsızlığını} gösterir.
+\end{itemize}
+
+\subsection*{Sık hatalar}
+\begin{itemize}[leftmargin=*, itemsep=1pt]
+  \item Sınıflandırmada \texttt{StratifiedKFold} yerine \texttt{KFold} → dengesiz sınıflarda yanıltıcı sonuçlar. Promptta görev türünü açıkça söyleyin.
+\end{itemize}
+
+\section{Uygulama 3 --- Diyagram üretimi (TikZ + Mermaid)}
+
+\hedef{Aynı akışı iki farklı yöntemle çizmek; nerede hangisini seçeceğinize karar vermek.}
+\girdi{Atölyenin akış tanımı (5 uygulama).}
+
+\adim{1}{TikZ ile kontrollü vektörel akış şeması}
+\begin{promptkutu}
+Şu akışı standalone bir TikZ flowchart .tex dosyası olarak çiz, KTÜ lacivert teması:\\[1mm]
+Başla → Uyg.1 Veri indirme → Uyg.2 Promptla evrim → Uyg.3 Diyagram üretimi → Uyg.4 Konu analizi → Uyg.5 PNG→TikZ → Bitir.\\[1mm]
+Türkçe etiketler. Yeni uygulamaları altın rengiyle vurgula. \texttt{kod/06\_akis\_semasi.tex} olarak kaydet, sonra \texttt{!\ pdflatex} ile derleyip PDF'i \texttt{gorseller/akis\_semasi.pdf} olarak kopyala.
+\end{promptkutu}
+
+\adim{2}{Mermaid ile semantik/hızlı akış şeması}
+\begin{promptkutu}
+Aynı akışı şimdi Mermaid diline çevir (flowchart TD). Aynı renk paleti için \texttt{themeVariables}\ kullan ve sınıf tanımlarıyla (\texttt{classDef}) yeni uygulamaları altın rengiyle vurgula. \texttt{kod/07\_akis\_semasi.mmd} olarak kaydet.\\[1mm]
+Sonra terminalden render et:\\
+\texttt{!\ npx -y @mermaid-js/mermaid-cli mmdc -i kod/07\_akis\_semasi.mmd -o gorseller/akis\_semasi\_mermaid.png -b transparent -w 1400}
+\end{promptkutu}
+
+\begin{center}
+\begin{minipage}{0.43\linewidth}\centering
+\includegraphics[height=58mm]{gorseller/akis_semasi.pdf}\\
+{\small TikZ (vektör, tezde)}
+\end{minipage}\hfill
+\begin{minipage}{0.53\linewidth}\centering
+\includegraphics[height=58mm]{gorseller/akis_semasi_mermaid.png}\\
+{\small Mermaid (kod, blog/Notion'da)}
+\end{minipage}
+\end{center}
+
+\subsection*{Şunlara bakın}
+\begin{itemize}[leftmargin=*, itemsep=1pt]
+  \item TikZ: kutu yerleşimini siz kontrol edersiniz; tezde/yayın görselinde tercih.
+  \item Mermaid: yerleşim otomatik, kod kısa; Notion/Obsidian/GitHub README'lerinde tercih.
+  \item Her ikisi de \emph{kaynak kod}'tur --- Git'te versiyonlanabilir, AI ile düzenlenebilir.
+\end{itemize}
+
+\subsection*{Sık hatalar}
+\begin{itemize}[leftmargin=*, itemsep=1pt]
+  \item \texttt{npx} ilk seferde bağımlılıkları indirir, 30--60 sn sürer. Sabırlı olun.
+  \item Mermaid temasında renk değiştirmek isterseniz \texttt{themeVariables} bloğuna dokunun; sınıf tanımlarını \texttt{classDef} ile özelleştirin.
+\end{itemize}
+
+\section{Uygulama 4 --- Basit konu analizi (TF-IDF + LDA)}
+
+\hedef{Bir metin koleksiyonundan otomatik olarak konular çıkarmak.}
+\girdi{Sıfır --- veri \texttt{sklearn.datasets.fetch\_20newsgroups} ile İnternet'ten indirilir (ilk seferde ~14 MB).}
+
+\adim{1}{Konu analizi promptu}
+\begin{promptkutu}
+materyal/kod/ içinde 05\_konu\_analizi.py yaz:\\[1mm]
+$\bullet$ sklearn.datasets.fetch\_20newsgroups ile sci.med + sci.space + comp.graphics yükle; başlık/altyazı/alıntıları çıkar (remove=...).\\
+$\bullet$ TfidfVectorizer(max\_features=1000, stop\_words='english', min\_df=3, max\_df=0.85).\\
+$\bullet$ LatentDirichletAllocation(n\_components=3, random\_state=42, max\_iter=15).\\
+$\bullet$ Her konu için top-10 kelimeyi normalize oranlarıyla yazdır.\\
+$\bullet$ 3 panelli yatay bar grafiği (her panel bir konu), KTÜ lacivert/vurgu/altın paleti, gorseller/05\_konu\_analizi.png, dpi=180.
+\end{promptkutu}
+
+\adim{2}{Çalıştırın}
+\begin{lstlisting}[style=bashkod]
+> ! uv run kod/05_konu_analizi.py
+20 Newsgroups indiriliyor (ilk seferde ~14 MB): [...]
+Toplam belge: 1771
+  Konu 1 (top-5): don, think, just, people, like
+  Konu 2 (top-5): space, nasa, edu, soon, gordon
+  Konu 3 (top-5): thanks, graphics, know, files, image
+\end{lstlisting}
+
+\begin{center}
+\includegraphics[width=0.97\linewidth]{gorseller/05_konu_analizi.png}
+\end{center}
+
+\subsection*{Şunlara bakın}
+\begin{itemize}[leftmargin=*, itemsep=1pt]
+  \item Konu 2 açıkça \emph{uzay/NASA}; Konu 3 açıkça \emph{görsel/dosya}. Konu 1 gündelik tartışma kalıbı --- sci.med'in dilsel imzası.
+  \item LDA'nın çıktısı \emph{olasılıksal} --- aynı kodu farklı \texttt{random\_state}'le tekrar çalıştırırsanız konular yer değiştirebilir.
+  \item Bu çerçeve, kendi PDF makale koleksiyonunuza da uygulanabilir (sadece veri kaynağını değiştirin).
+\end{itemize}
+
+\subsection*{Sık hatalar}
+\begin{itemize}[leftmargin=*, itemsep=1pt]
+  \item Türkçe metinde \texttt{stop\_words='english'} işe yaramaz; Türkçe için ya kendi listenizi verin ya da \texttt{snowball} kütüphanesi kullanın.
+  \item Çok az belgeyle LDA gürültülü çıkar; en az birkaç yüz belge önerilir.
+\end{itemize}
+
+\section{Uygulama 5 --- PNG'den TikZ vektörüne}
+
+\hedef{Düşük çözünürlüklü/eksik etiketli bir görseli yayın kalitesine çıkarmak.}
+\girdi{\texttt{gorseller/ornek\_dusuk\_dpi.png} (60 DPI, etiketsiz histogram).}
+
+\adim{1}{Kötü görseli üretin (referans için)}
+\begin{lstlisting}[style=bashkod]
+> ! uv run kod/04_dusuk_dpi_ornek.py
+\end{lstlisting}
+
+\adim{2}{TikZ vektör çıktıya dönüştürme promptu}
+\begin{promptkutu}
+Şu resme bak: gorseller/ornek\_dusuk\_dpi.png. 60 DPI, eksen etiketleri yok, başlık yok --- yayına gitmez. Aynı veriyle (breast\_cancer 'mean radius') TikZ + pgfplots ile yeniden çiz:\\[1mm]
+$\bullet$ Türkçe eksen etiketi, başlık, n bilgisi, ortalama çizgisi.\\
+$\bullet$ 20 bin, KTÜ lacivert dolgu, beyaz kenar.\\
+$\bullet$ Bağımsız derlenebilir standalone .tex.\\
+$\bullet$ Bin değerlerini önceden hesaplayıp pgfplots koordinatı olarak göm.\\
+$\bullet$ gorseller/ornek\_tikz.tex olarak kaydet, derle.
+\end{promptkutu}
+
+\begin{center}
+\fbox{\includegraphics[width=0.40\linewidth]{gorseller/ornek_dusuk_dpi.png}}\hfill
+\fbox{\includegraphics[width=0.40\linewidth]{gorseller/ornek_tikz.pdf}}\\[2mm]
+{\small Solda: PNG, 60 DPI, etiketsiz. Sağda: TikZ vektör, Türkçe etiketli, ortalama çizgili.}
+\end{center}
+
+\subsection*{Şunlara bakın}
+\begin{itemize}[leftmargin=*, itemsep=1pt]
+  \item Üç düzelme aynı promptla geldi: \textbf{(1)} eksik bilgi (etiket, başlık) eklendi, \textbf{(2)} raster yerine vektör çıkış, \textbf{(3)} dosya bağımsız derlenebilir hale geldi.
+  \item Hata düzeltme = sürüm evrim. Eski PNG kaybolmadı; yeni TikZ \emph{yanına} kondu.
+\end{itemize}
+
+\subsection*{Sık hatalar}
+\begin{itemize}[leftmargin=*, itemsep=1pt]
+  \item \texttt{pdflatex} bulunamıyor → TeX Live kurulu değil; KURULUM.md'ye bakın.
+  \item TikZ koordinat listesi çok uzun → Claude'a ``bin sayısını 10'a düşür ve tek satır olarak ver'' deyin.
+\end{itemize}
+
+\section{Uygulama 6 --- Verisi olmayan grafiği TikZ'e çevirmek}
+
+\hedef{Sadece bir PNG/JPG görsel varken, ham veri olmadan, aynı grafiği TikZ vektör olarak yeniden çizmek.}
+\girdi{\texttt{input/verisiz\_grafik.png} --- bir Excel ekran görüntüsü. İki çizgi (\emph{Expected Reliability} ve \emph{Reliability $s=2$}), x ekseninde aralık etiketleri, her noktada görünür sayı.}
+
+\adim{1}{Girdi görselini Claude'a verin}
+\begin{lstlisting}[style=bashkod]
+> Read input/verisiz_grafik.png
+\end{lstlisting}
+
+\adim{2}{Yeniden çizim promptu}
+\begin{promptkutu}
+input/verisiz\_grafik.png dosyasına bak. İki çizgili bir Excel grafiği var (Expected Reliability ve Reliability $s=2$). Şunu yap:\\[1mm]
+$\bullet$ Görselden her noktanın yaklaşık değerini oku (üstteki sayı etiketleri zaten yazılı).\\
+$\bullet$ Aynı veriyle TikZ + pgfplots ile standalone .tex olarak yeniden çiz.\\
+$\bullet$ KTÜ teması: lacivert (Beklenen Güvenilirlik, kare), kırmızı (Güvenilirlik $s=2$, daire). Plex Sans.\\
+$\bullet$ Türkçeleştir: ``Gelecekteki çalışma koşulundaki değişim (\%)'', ``Güvenilirlik''.\\
+$\bullet$ Veri noktası etiketleri görünür olsun.\\
+$\bullet$ \texttt{gorseller/verisiz\_tikz.tex} olarak kaydet, derle.
+\end{promptkutu}
+
+\begin{center}
+\begin{minipage}{0.46\linewidth}\centering
+\fbox{\includegraphics[width=\linewidth]{input/verisiz_grafik.png}}\\
+{\small \textbf{Önce} --- PNG, ham veri yok}
+\end{minipage}\hfill
+\begin{minipage}{0.46\linewidth}\centering
+\fbox{\includegraphics[width=\linewidth]{gorseller/verisiz_tikz.pdf}}\\
+{\small \textbf{Sonra} --- TikZ vektör, KTÜ paleti}
+\end{minipage}
+\end{center}
+
+\subsection*{Şunlara bakın}
+\begin{itemize}[leftmargin=*, itemsep=1pt]
+  \item Claude görseldeki sayı etiketlerini doğrudan okur --- yoksa şekil üzerinden değerleri \emph{tahmin} eder. Tahmin etmesini açıkça isteyin, yoksa boş bırakabilir.
+  \item Çıktı bir TikZ kaynak kodu; renkleri, yazı tipini, eksenleri \emph{kendiniz} ince ayarlarsınız.
+  \item Bu akış literatür tarama sırasında çok değerli: bir makaledeki grafiği kendi sununuza/tezinize \emph{kendi paletinizle} taşıyabilirsiniz.
+\end{itemize}
+
+\subsection*{Sık hatalar}
+\begin{itemize}[leftmargin=*, itemsep=1pt]
+  \item Görselde sayı etiketi yoksa, tahmin payı yüksek olur. ``Eksen birimlerine bakıp 0,01 hassasiyetiyle tahmin et'' gibi yönlendirme yapın.
+  \item Telifli/yayımlanmış grafiği yeniden çizip kullanırken atıf yapmayı unutmayın --- AI sadece teknik dönüşümü kolaylaştırır.
+\end{itemize}
+
+\section{Sorumlu kullanım --- üç kural}
+
+\begin{notkutu}[title={1.\ Sorumluluk sizdedir}]
+Yapay zekâ bir ortak yazar değil, bir yazma/analiz asistanıdır. Üretilen kodun doğruluğunu, kaynaklarını ve bilimsel sağlamlığını garanti etmek size aittir. Bir AI çıktısını okumadan tezinize/makalenize koymayın.
+\end{notkutu}
+
+\begin{notkutu}[title={2.\ Şeffaflık zorunludur}]
+Birçok dergi (Nature, Elsevier, ICMJE 2024) yöntem bölümünde AI kullanımının belirtilmesini istiyor. Örnek not: \emph{``Veri analizi ve görselleştirme kodu Claude Code (Anthropic) yardımıyla taslaklandı; tüm sonuçlar yazar tarafından bağımsız olarak çalıştırılıp doğrulandı.''}
+\end{notkutu}
+
+\begin{notkutu}[title={3.\ Hassas veriyi yüklemeyin}]
+Hasta verisi, kimlik bilgisi, yayımlanmamış sonuç, telifli figür, gizlilik anlaşmasıyla aldığınız içerik --- bunları hiçbir AI aracına yüklemeyin. Bulutta işleniyorlar ve eğitim verisine girebilirler.
+\end{notkutu}
+
+\section{Hızlı referans --- Claude Code komutları}
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+\textbf{Komut} & \textbf{Ne işe yarar} \\
+\midrule
+\texttt{claude} & Oturum başlat \\
+\texttt{/help} & Tüm slash komutları \\
+\texttt{/init} & CLAUDE.md (projeyi tarayıp not çıkarır) \\
+\texttt{/clear} & Konuşmayı sıfırla \\
+\texttt{/model} & Model değiştir (Sonnet/Opus/Haiku) \\
+\texttt{!\ komut} & Tek seferlik kabuk komutu (\texttt{!\ ls}, \texttt{!\ uv run \dots}) \\
+\texttt{@dosya} & Dosyayı bağlama dahil et \\
+Esc $\to$ Esc & Önceki mesajı düzenle \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\vspace{4mm}
+\begin{center}
+\textit{\textbf{Veriyle düşün, yapay zekâyla üret} --- KTÜ YZ Atölyesi}
+\end{center}
+
+\end{document}

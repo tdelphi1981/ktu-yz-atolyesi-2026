@@ -1,0 +1,92 @@
+% ====================================================================
+% Uygulama 6 — Verisi olmayan grafiğin TikZ'e dönüştürülmüş hali.
+% Kaynak: materyal/input/verisiz_grafik.png (Excel ekran görüntüsü)
+% Claude Code grafikten değerleri okudu, KTÜ temasıyla yeniden çizdi.
+% Bağımsız derlenir:  pdflatex verisiz_tikz.tex
+% ====================================================================
+\documentclass[tikz,border=6pt]{standalone}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[turkish,shorthands=off]{babel}
+\usepackage[sfdefault]{plex-sans}
+
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{xcolor}
+
+\definecolor{ktulacivert}{HTML}{0A1E4A}
+\definecolor{ktuaccent}{HTML}{4A6FB0}
+\definecolor{ktuuyari}{HTML}{B23A48}
+\definecolor{ktugri}{HTML}{D9DBE3}
+\definecolor{ktuyazi}{HTML}{1B1F2A}
+
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[
+    width=11.5cm, height=6.5cm,
+    title={\textbf{\color{ktulacivert} Beklenen Güvenilirlik vs.\ Güvenilirlik}},
+    title style={font=\small, align=center},
+    xlabel={\small Gelecekteki çalışma koşulundaki değişim (\%)},
+    ylabel={\small Güvenilirlik},
+    xlabel style={font=\footnotesize, text=ktuyazi},
+    ylabel style={font=\footnotesize, text=ktuyazi},
+    tick label style={font=\scriptsize, text=ktuyazi},
+    xtick={0.27, 0.42, 0.57, 0.72, 0.87},
+    xticklabels={
+        {\scriptsize $[0{,}22{-}0{,}29]$},
+        {\scriptsize $[0{,}37{-}0{,}44]$},
+        {\scriptsize $[0{,}52{-}0{,}59]$},
+        {\scriptsize $[0{,}67{-}0{,}74]$},
+        {\scriptsize $[0{,}82{-}0{,}89]$}
+    },
+    ymin=0.3, ymax=0.95,
+    xmin=0.18, xmax=0.96,
+    ytick={0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9},
+    axis x line=bottom,
+    axis y line=left,
+    ymajorgrids=true,
+    grid style={dashed, ktugri, line width=0.4pt},
+    legend pos=south west,
+    legend style={font=\scriptsize, draw=ktugri, fill=white, fill opacity=0.9, row sep=1pt},
+    legend cell align=left,
+    every axis plot/.append style={line width=1.2pt, mark size=2.2pt},
+]
+% Beklenen Güvenilirlik (mavi, kareli)
+\addplot[color=ktuaccent, mark=square*, mark options={fill=ktuaccent, draw=white}]
+    coordinates {
+        (0.27, 0.7525)
+        (0.42, 0.77565)
+        (0.57, 0.73526)
+        (0.72, 0.6779)
+        (0.87, 0.60383)
+    };
+\addlegendentry{Beklenen Güvenilirlik}
+
+% Güvenilirlik s=2 (kırmızı, daireli)
+\addplot[color=ktuuyari, mark=*, mark options={fill=ktuuyari, draw=white}]
+    coordinates {
+        (0.27, 0.85237)
+        (0.42, 0.81888)
+        (0.57, 0.71791)
+        (0.72, 0.5745)
+        (0.87, 0.38933)
+    };
+\addlegendentry{Güvenilirlik ($s=2$)}
+
+% Veri etiketleri (her noktanın yanına değer)
+\node[font=\tiny, text=ktuaccent, above=2pt] at (axis cs:0.27, 0.7525)  {0{,}7525};
+\node[font=\tiny, text=ktuaccent, above=2pt] at (axis cs:0.42, 0.77565) {0{,}776};
+\node[font=\tiny, text=ktuaccent, above=2pt] at (axis cs:0.57, 0.73526) {0{,}735};
+\node[font=\tiny, text=ktuaccent, above=2pt] at (axis cs:0.72, 0.6779)  {0{,}678};
+\node[font=\tiny, text=ktuaccent, above=2pt] at (axis cs:0.87, 0.60383) {0{,}604};
+
+\node[font=\tiny, text=ktuuyari, below=2pt] at (axis cs:0.27, 0.85237) {0{,}852};
+\node[font=\tiny, text=ktuuyari, below=2pt] at (axis cs:0.42, 0.81888) {0{,}819};
+\node[font=\tiny, text=ktuuyari, below=2pt] at (axis cs:0.57, 0.71791) {0{,}718};
+\node[font=\tiny, text=ktuuyari, below=2pt] at (axis cs:0.72, 0.5745)  {0{,}575};
+\node[font=\tiny, text=ktuuyari, below=2pt] at (axis cs:0.87, 0.38933) {0{,}389};
+
+\end{axis}
+\end{tikzpicture}
+\end{document}

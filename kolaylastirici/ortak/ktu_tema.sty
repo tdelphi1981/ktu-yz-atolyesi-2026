@@ -1,0 +1,99 @@
+% =====================================================================
+%  KTÜ Yapay Zekâ Atölyesi — ortak renk teması ve kutu tanımları
+%  Afişten esin: koyu lacivert / vurgulu mavi / beyaz
+% =====================================================================
+\ProvidesPackage{ktu_tema}[2026/05/12 KTU Yapay Zeka Atolyesi]
+
+\RequirePackage{xcolor}
+\RequirePackage{tcolorbox}
+\tcbuselibrary{skins,breakable,listings}
+
+% --- Renk paleti (afişle uyumlu) ---
+\definecolor{ktulacivert}{HTML}{0A1E4A}
+\definecolor{ktuaccent}{HTML}{4A6FB0}
+\definecolor{ktualtinaccent}{HTML}{D4A847}
+\definecolor{ktugri}{HTML}{F2F3F7}
+\definecolor{ktuyazi}{HTML}{1B1F2A}
+\definecolor{ktuuyari}{HTML}{B23A48}
+\definecolor{ktuyesil}{HTML}{2E7D4F}
+
+% --- Genel kutular ---
+\newtcolorbox{notkutu}[1][]{
+  enhanced, breakable,
+  colback=ktugri, colframe=ktulacivert,
+  fonttitle=\bfseries\color{white},
+  coltitle=white,
+  attach boxed title to top left={xshift=4mm, yshift=-2mm},
+  boxed title style={colback=ktulacivert, sharp corners, boxrule=0pt},
+  arc=2mm, boxrule=0.6pt,
+  left=4mm, right=4mm, top=3mm, bottom=3mm,
+  #1
+}
+
+\newtcolorbox{uyarikutu}[1][]{
+  enhanced, breakable,
+  colback=ktuuyari!8, colframe=ktuuyari,
+  fonttitle=\bfseries\color{white},
+  coltitle=white,
+  title={\faExclamationTriangle\ Dikkat},
+  attach boxed title to top left={xshift=4mm, yshift=-2mm},
+  boxed title style={colback=ktuuyari, sharp corners, boxrule=0pt},
+  arc=2mm, boxrule=0.6pt,
+  left=4mm, right=4mm, top=3mm, bottom=3mm,
+  #1
+}
+
+\newtcolorbox{ipucukutu}[1][]{
+  enhanced, breakable,
+  colback=ktuyesil!8, colframe=ktuyesil,
+  fonttitle=\bfseries\color{white},
+  coltitle=white,
+  title={\faLightbulb\ İpucu},
+  attach boxed title to top left={xshift=4mm, yshift=-2mm},
+  boxed title style={colback=ktuyesil, sharp corners, boxrule=0pt},
+  arc=2mm, boxrule=0.6pt,
+  left=4mm, right=4mm, top=3mm, bottom=3mm,
+  #1
+}
+
+\newtcolorbox{promptkutu}[1][]{
+  enhanced, breakable,
+  colback=ktulacivert!4, colframe=ktulacivert,
+  fonttitle=\bfseries\color{white},
+  coltitle=white,
+  title={\faTerminal\ Claude Code'a verilecek prompt},
+  attach boxed title to top left={xshift=4mm, yshift=-2mm},
+  boxed title style={colback=ktulacivert, sharp corners, boxrule=0pt},
+  arc=2mm, boxrule=0.6pt,
+  fontupper=\ttfamily\small,
+  left=4mm, right=4mm, top=3mm, bottom=3mm,
+  #1
+}
+
+\newtcolorbox{sozkutu}[1][]{
+  enhanced, breakable,
+  colback=ktualtinaccent!10, colframe=ktualtinaccent,
+  fonttitle=\bfseries\color{ktuyazi},
+  coltitle=ktuyazi,
+  title={\faMicrophone\ Söyleyebilirsiniz},
+  attach boxed title to top left={xshift=4mm, yshift=-2mm},
+  boxed title style={colback=ktualtinaccent, sharp corners, boxrule=0pt},
+  arc=2mm, boxrule=0.6pt,
+  left=4mm, right=4mm, top=3mm, bottom=3mm,
+  #1
+}
+
+\newtcolorbox{zamankutu}[1][]{
+  enhanced, breakable,
+  colback=white, colframe=ktuaccent,
+  fonttitle=\bfseries\color{white},
+  coltitle=white,
+  title={\faClock\ Zaman planı},
+  attach boxed title to top left={xshift=4mm, yshift=-2mm},
+  boxed title style={colback=ktuaccent, sharp corners, boxrule=0pt},
+  arc=2mm, boxrule=0.6pt,
+  left=4mm, right=4mm, top=3mm, bottom=3mm,
+  #1
+}
+
+\endinput

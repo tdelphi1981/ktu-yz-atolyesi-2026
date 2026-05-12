@@ -1,0 +1,96 @@
+% =====================================================================
+% Atölyenin kendi akışı — TikZ flowchart örneği.
+% Canlı demoda Claude Code bu dosyayı üretir; biz hazır referans tutuyoruz.
+%
+% Bağımsız derlenir:
+%     pdflatex 06_akis_semasi.tex
+% =====================================================================
+\documentclass[tikz,border=8pt]{standalone}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[turkish,shorthands=off]{babel}
+\usepackage[sfdefault]{plex-sans}
+
+\usepackage{tikz}
+\usetikzlibrary{positioning, shapes.geometric, arrows.meta, fit, calc}
+\usepackage{xcolor}
+
+\definecolor{ktulacivert}{HTML}{0A1E4A}
+\definecolor{ktuaccent}{HTML}{4A6FB0}
+\definecolor{ktualtin}{HTML}{D4A847}
+\definecolor{ktuyesil}{HTML}{2E7D4F}
+\definecolor{ktugri}{HTML}{F2F3F7}
+
+\begin{document}
+\begin{tikzpicture}[
+    >={Stealth[length=2.5mm]},
+    node distance=8mm and 10mm,
+    box/.style={
+        rectangle, rounded corners=2mm,
+        draw=ktulacivert, line width=0.6pt,
+        fill=white, text=ktulacivert,
+        minimum width=34mm, minimum height=11mm,
+        align=center, font=\small\bfseries,
+    },
+    uygulama/.style={
+        box, fill=ktulacivert, text=white,
+    },
+    yeni/.style={
+        box, fill=ktualtin, text=ktulacivert, draw=ktualtin,
+    },
+    bitis/.style={
+        rounded rectangle, draw=ktuyesil, line width=0.8pt,
+        fill=ktuyesil, text=white,
+        minimum width=28mm, minimum height=10mm, align=center, font=\small\bfseries,
+    },
+    baslangic/.style={
+        rounded rectangle, draw=ktuaccent, line width=0.8pt,
+        fill=ktuaccent, text=white,
+        minimum width=28mm, minimum height=10mm, align=center, font=\small\bfseries,
+    },
+    not/.style={font=\scriptsize\itshape, text=ktulacivert!70, align=center},
+    ok/.style={->, line width=0.8pt, ktulacivert!70},
+]
+
+\node[baslangic] (start) {Başla \\ \scriptsize (\texttt{claude} oturumu)};
+
+\node[uygulama, below=of start] (u1)
+    {Uyg. 1\\Veri indirme\\\scriptsize sklearn + UCI};
+
+\node[uygulama, below=of u1] (u2)
+    {Uyg. 2\\Promptla evrim\\\scriptsize train/test $\to$ 5-fold CV};
+
+\node[yeni, below=of u2] (u3)
+    {Uyg. 3\\Diyagram üretimi\\\scriptsize TikZ + Mermaid};
+
+\node[yeni, right=18mm of u3] (u4)
+    {Uyg. 4\\Konu analizi\\\scriptsize TF-IDF + LDA};
+
+\node[uygulama, above=of u4] (u5)
+    {Uyg. 5\\PNG $\to$ TikZ\\\scriptsize görsel kalite};
+
+\node[bitis, above=of u5] (end) {Bitir \\ \scriptsize (yayın taslağı)};
+
+% Oklar
+\draw[ok] (start) -- (u1);
+\draw[ok] (u1) -- (u2);
+\draw[ok] (u2) -- (u3);
+\draw[ok] (u3) -- (u4);
+\draw[ok] (u4) -- (u5);
+\draw[ok] (u5) -- (end);
+
+% Lejant
+\node[not, below right=2mm and 2mm of u3, anchor=north west, align=left,
+      text width=42mm]
+    {\textcolor{ktuaccent}{$\blacksquare$}~başlangıç/bitiş \\
+     \textcolor{ktulacivert}{$\blacksquare$}~uygulama \\
+     \textcolor{ktualtin}{$\blacksquare$}~yeni eklenen \\
+     \textcolor{ktuyesil}{$\blacksquare$}~bitiriş};
+
+% Başlık
+\node[font=\large\bfseries, text=ktulacivert, above=4mm of start, anchor=south]
+    {KTÜ YZ Atölyesi · Akış};
+
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,36 @@
+# Python sanal ortam
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# LaTeX ara dosyaları
+*.aux
+*.log
+*.out
+*.toc
+*.nav
+*.snm
+*.vrb
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.bbl
+*.blg
+*.idx
+
+# macOS / sistem
+.DS_Store
+Thumbs.db
+
+# Düzenleyiciler
+.vscode/
+.idea/
+*.swp
+*~
+
+# Mermaid önbelleği
+.mermaid/
+
+# 20 newsgroups veri önbelleği
+scikit_learn_data/

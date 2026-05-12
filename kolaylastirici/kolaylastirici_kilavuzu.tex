@@ -1,0 +1,311 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{ortak/ktu_tema}
+\input{ortak/preamble_tr.tex}
+
+\usepackage[a4paper, margin=2.2cm, top=2.4cm, bottom=2.4cm]{geometry}
+\usepackage{parskip}
+
+\titleformat{\section}{\Large\bfseries\color{ktulacivert}}{\thesection.}{0.6em}{}[\color{ktuaccent}\titlerule]
+\titleformat{\subsection}{\large\bfseries\color{ktulacivert}}{}{0em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{ktulacivert}\textbf{Kolaylaştırıcı Kılavuzu}}
+\fancyhead[R]{\small\color{ktulacivert}KTÜ YZ Atölyesi · 12 Mayıs 2026}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{ktuaccent}\leaders\hrule height \headrulewidth\hfill}}
+
+% --- Uygulama başlık çubuğu ---
+\newcommand{\uygulamabasi}[3]{%
+  \par\bigskip\noindent
+  \begin{tcolorbox}[enhanced, colback=ktulacivert, colframe=ktulacivert,
+                    arc=2mm, boxrule=0pt, left=4mm, right=4mm, top=2mm, bottom=2mm]
+    \color{white}\large\bfseries Uygulama #1 · #2 \hfill \normalsize\textcolor{ktualtinaccent}{\faClock\ #3}
+  \end{tcolorbox}\par\smallskip}
+\newcommand{\hedefbar}[1]{%
+  \par\noindent\colorbox{ktulacivert!10}{%
+    \parbox{0.985\linewidth}{\textbf{\textcolor{ktulacivert}{\faBullseye~Hedef.}} #1}}\par\smallskip}
+
+\begin{document}
+
+\thispagestyle{empty}
+\begin{tcolorbox}[enhanced, colback=ktulacivert, colframe=ktulacivert,
+                  arc=0pt, boxrule=0pt, left=10mm, right=10mm, top=10mm, bottom=10mm]
+\color{white}
+{\small KTÜ Yapay Zekâ Atölyesi · 12 Mayıs 2026 · 11:00--12:00 · KTÜ TTM}\\[2mm]
+{\Huge\bfseries Kolaylaştırıcı Kılavuzu}\\[3mm]
+{\Large Akademik Görselleştirme ve İçerik Üretimi}\\[8mm]
+{\large Uygulama-bazlı senaryo · 60 dakika · 5 uygulama}\\[6mm]
+{\small Dr.\ Öğr.\ Üyesi Tolga BERBER}
+\end{tcolorbox}
+
+\vspace{4mm}
+
+\begin{notkutu}[title={Ana mesaj}]
+``Yapay zekâ akademik çalışmada sihirli bir düğme değildir; \textbf{karar verdiğiniz işi hızlandıran ve görselleştiren} bir asistandır. Önce ne anlatmak istediğinize karar verin, sonra aracı ona göre kullanın.''\\[2mm]
+Bu oturumda \textbf{tek araç} (Claude Code) ile veri indirme + iki farklı analiz + iki farklı diyagram türü + görsel kalite yükseltme demoları yapılır.
+\end{notkutu}
+
+\section{Toplu bakış --- 60 dakika, 5 uygulama}
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}llXl@{}}
+\toprule
+\textbf{Saat} & \textbf{Süre} & \textbf{Konu} & \textbf{Çıktı} \\
+\midrule
+11:00--11:05 & 5 dk  & Açılış ve çerçeveleme & --- \\
+11:05--11:13 & 8 dk  & \textbf{Uygulama 1} Veri indirme & \texttt{01\_veri\_indirme.py} \\
+11:13--11:23 & 10 dk & \textbf{Uygulama 2} Promptla evrim (train/test $\to$ CV) & \texttt{02}, \texttt{03}, kutu grafiği \\
+11:23--11:35 & 12 dk & \textbf{Uygulama 3} Diyagram (TikZ + Mermaid) & \texttt{06}, \texttt{07}, 2 görsel \\
+11:35--11:43 & 8 dk  & \textbf{Uygulama 4} Konu analizi (LDA) & \texttt{05}, bar grafiği \\
+11:43--11:51 & 8 dk  & \textbf{Uygulama 5} PNG $\to$ TikZ (veri elimizde) & TikZ vektör \\
+11:51--11:57 & 6 dk  & \textbf{Uygulama 6} PNG $\to$ TikZ (veri yok) & TikZ + değer tahmini \\
+11:57--12:00 & 3 dk  & Kapanış & --- \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection*{Oturum öncesi kontrol listesi (10 dk önce)}
+\begin{itemize}[leftmargin=*, itemsep=2pt]
+  \item Projektörde terminal yazı tipi en az 16--18 pt; arka plan koyu, ön plan açık.
+  \item Açık olması gereken pencereler: terminal (\texttt{materyal/} klasöründe), katılımcı kitapçığının PDF'i, \texttt{kod/prompts.md}, \texttt{gorseller/} klasörü.
+  \item Claude Code önceden başlatılmış olsun (\texttt{claude} komutu \texttt{materyal/} kökünde).
+  \item Önceden test edilmiş: \texttt{uv run kod/01\_veri\_indirme.py} ve \texttt{npx mmdc \dots} (mmdc paketleri önbellekte olsun --- ilk indirme 30--60 sn).
+  \item Yedek: \texttt{gorseller/} klasöründeki üretilmiş PNG/PDF'ler hazır --- canlı kod çökerse oraya geçin.
+  \item Katılımcı kitapçığının QR'ı ekranda; saat görünür.
+\end{itemize}
+
+\section{Açılış --- 11:00--11:05 (5 dk)}
+
+\hedefbar{Beklentileri hizalamak; tek-araç akışı fikrini koymak.}
+
+\subsection*{Yapacaklarınız}
+\begin{itemize}[leftmargin=*, itemsep=2pt]
+  \item Katılımcı kitapçığının QR'ını gösterin; herkes telefondan açsın.
+  \item Üç soru sorun (el kaldırma): (1) Claude/ChatGPT'yi araştırmada kullanan? (2) Terminal'de Claude Code deneyen? (3) İlk kez deneyecek olan?
+  \item Cevaplara göre tonu ayarlayın --- çoğu yeniyse adımları tek tek anlatın, deneyimliyse hızlanın.
+\end{itemize}
+
+\begin{sozkutu}
+``Bir saatte sizi her aracın uzmanı yapamam --- ama tek bir araçla, tek bir terminalden, veri indirmekten yayına gidecek görsele kadar bütün akışın nasıl yürüdüğünü göstereceğim. Hedef hangi aracın uzmanı olmak değil; akışın \emph{tutamacının} ne olduğunu deneyimletmek.''
+\end{sozkutu}
+
+\begin{ipucukutu}
+Katılımcı çoğu sağlık/fen lisansüstü --- örnekleri tıbbi (meme kanseri, kalp hastalığı) tutmak ilgi çekiyor. Olağan çerçeveleme: ``Sizin tezinizde de muhtemelen 5--10 değişkenli bir tablo var; oradan başlayabilirsiniz.''
+\end{ipucukutu}
+
+% =====================================================================
+\uygulamabasi{1}{Veri indirme}{11:05--11:13 · 8 dk}
+\hedefbar{Birden fazla veri kümesini tek bir Python yapısına dönüştürmek; tek-araç hızını göstermek.}
+
+\subsection*{Canlı demo akışı}
+\begin{enumerate}[leftmargin=*, itemsep=2pt]
+  \item Terminal'de \texttt{materyal/}'da olduğunuzu gösterin: \texttt{!\ ls}.
+  \item \texttt{prompts.md}'den \textbf{Prompt 1}'i kopyalayıp Claude Code'a yapıştırın.
+  \item Üretilen kodu birlikte okuyun (10--15 saniye): ne yapıyor, neden \texttt{dataclass}, hata yakalama nerede?
+  \item \texttt{!\ uv run kod/01\_veri\_indirme.py} ile çalıştırın.
+  \item Çıktıdaki ``Toplam: 4 veri kümesi'' satırını vurgulayın.
+\end{enumerate}
+
+\begin{sozkutu}
+``Buradaki üç şeye dikkat: \textbf{(1)} promptta `dosya adı: 01\_veri\_indirme.py' dedik --- Claude dosyayı doğrudan yazdı, kopyala-yapıştır yapmadık. \textbf{(2)} URL'den indirme adımında \texttt{try/except} ekledi --- biz açıkça istemedik ama akademik demolarda internet kesintisini tahmin etti. \textbf{(3)} Sütun adlarını NaN'lara kadar doğru çözdü, çünkü UCI verisinin yapısı eğitim setinde mevcut.''
+\end{sozkutu}
+
+\begin{ipucukutu}
+``URL'i ezbere mi biliyor?'' sorusu gelirse: ``Bilebilir ama emin değilseniz \texttt{@URL} ile kontrol ettirin. Halüsinasyon riski yok değil --- buyrun yazdırın, sonra siz kontrol edin.''
+\end{ipucukutu}
+
+\begin{zamankutu}
+\textbf{Zaman daralırsa:} Üretilen kodu detaylı okumayı atlayın, doğrudan çalıştırın; ``Detayı kitapçıkta'' deyin.
+\end{zamankutu}
+
+% =====================================================================
+\uygulamabasi{2}{Promptla evrim: train/test $\to$ 5-fold CV}{11:13--11:23 · 10 dk}
+\hedefbar{Aynı kodu tek bir promptla istatistiksel olarak çok daha sağlam bir hale getirmek.}
+
+Bu oturumun \textbf{can alıcı momentidir.} 10 dakikayı 5+5 olarak bölün:
+
+\subsection*{11:13--11:18 · Önce ``kötü'' (5 dk)}
+\begin{enumerate}[leftmargin=*, itemsep=2pt]
+  \item \textbf{Prompt 2}'yi yapıştırın (\texttt{02\_basit\_egitim\_test.py} üretilir).
+  \item Çalıştırın, bar grafiğini açın.
+  \item Diabetes satırını işaret edin: ``$R^2=0{,}45$. Bu sayıyı yayına koysam ne kadar güvenebilirim? Görelim.''
+\end{enumerate}
+
+\subsection*{11:18--11:23 · Sonra ``promptla evrim'' (5 dk)}
+\begin{enumerate}[leftmargin=*, itemsep=2pt]
+  \item \textbf{Prompt 3}'ü yapıştırın --- \emph{promptun tamamını ekrandan birlikte okuyun} (iyi promptun anatomisi).
+  \item Claude Code yeni dosyayı yazar; \texttt{StratifiedKFold}/\texttt{cross\_val\_score}/\texttt{boxplot} satırlarını işaret edin.
+  \item Çalıştırın; çıktıdaki diabetes satırını okuyun: ``$0{,}478 \pm 0{,}085$; katlar $[0{,}45,\,0{,}57,\,0{,}39,\,0{,}58,\,0{,}39]$''.
+\end{enumerate}
+
+\begin{sozkutu}
+``Tek skor `0,45' deyince, $[0{,}39,\,0{,}58]$ dağılımının küçük bir penceresinden bakmış oluyoruz. Aynı modeli, aynı veriyle, sadece test bölmesini değiştirerek 0,19 aralık aldık. Yayında `modelimin $R^2$'si 0,45' demek bilgi kaybı.''
+\end{sozkutu}
+
+\begin{zamankutu}
+\textbf{Zaman daralırsa:} CV görselinin uzun yorumunu Bölüm 3'e bırakın; geçişte hızlanın.
+\end{zamankutu}
+
+% =====================================================================
+\uygulamabasi{3}{Diyagram üretimi: TikZ + Mermaid}{11:23--11:35 · 12 dk}
+\hedefbar{Aynı akışı iki farklı paradigmada (kontrollü vs semantik) çizmek; nerede hangisinin tercih edileceğini göstermek.}
+
+\subsection*{11:23--11:30 · TikZ akış şeması (7 dk)}
+\begin{enumerate}[leftmargin=*, itemsep=2pt]
+  \item \textbf{Prompt 5}'i yapıştırın (atölyenin akışını TikZ flowchart olarak çizdir).
+  \item Claude Code \texttt{kod/06\_akis\_semasi.tex} yazsın.
+  \item \texttt{!\ cd kod \&\& pdflatex 06\_akis\_semasi.tex \&\& mv 06\_akis\_semasi.pdf ../gorseller/akis\_semasi.pdf}.
+  \item PDF'i açın; yerleşimi, renk kodlarını gösterin.
+\end{enumerate}
+
+\subsection*{11:30--11:35 · Mermaid sürümü (5 dk)}
+\begin{enumerate}[leftmargin=*, itemsep=2pt]
+  \item \textbf{Prompt 6}'yı yapıştırın (aynı akışı Mermaid'e çevir).
+  \item Claude Code \texttt{kod/07\_akis\_semasi.mmd} yazsın.
+  \item Terminalden: \texttt{!\ npx -y -p @mermaid-js/mermaid-cli mmdc -i kod/07\_akis\_semasi.mmd -o gorseller/akis\_semasi\_mermaid.png -b transparent -w 1400}.
+  \item İki görseli yan yana karşılaştırın.
+\end{enumerate}
+
+\begin{sozkutu}
+``İkisi de aynı akışı anlatıyor ama farklı dünyalar: TikZ tezde/yayında kullanılır, vektörel, kutu yerleşimini siz kontrol edersiniz. Mermaid Notion/Obsidian/GitHub'da yaşar; kod kısa, yerleşim otomatik. \emph{Aynı kaynak kodu farklı bağlamlarda farklı formata pivot edebilirsiniz} --- AI'nın asıl güzelliği bu.''
+\end{sozkutu}
+
+\begin{ipucukutu}
+mmdc ilk kez çalışırken paketleri indirir (30--60 sn). Atölyeden önce bir kez çalıştırarak önbelleğe alın. ``Önbelleğe yüklü, hızlı geçiyor'' rahatlatıcıdır.
+\end{ipucukutu}
+
+\begin{zamankutu}
+\textbf{Zaman daralırsa:} Mermaid'i ``aynı şeyi 3 satır kodla yapabilirsiniz'' deyip kodun başını gösterip render aşamasını atlayın. Önceden render edilmiş PNG'yi açın.
+\end{zamankutu}
+
+% =====================================================================
+\uygulamabasi{4}{Basit konu analizi: TF-IDF + LDA}{11:35--11:43 · 8 dk}
+\hedefbar{Bir metin koleksiyonundan otomatik konu çıkarmayı 8 dk'da göstermek.}
+
+\subsection*{Canlı demo akışı}
+\begin{enumerate}[leftmargin=*, itemsep=2pt]
+  \item \textbf{Prompt 7}'yi yapıştırın (\texttt{kod/05\_konu\_analizi.py} üretilir).
+  \item Claude Code yazarken \texttt{TfidfVectorizer} ve \texttt{LatentDirichletAllocation} satırlarını işaret edin: ``\emph{Klasik NLP pipeline'ı; biz tek satırla istedik}.''
+  \item \texttt{!\ uv run kod/05\_konu\_analizi.py}.
+  \item Çıktıdaki top-5 kelimeleri okuyun: Konu 2 = \emph{space, nasa, edu, soon, gordon}; Konu 3 = \emph{thanks, graphics, know, files, image}.
+  \item Bar grafiğini açın; konuları renkleriyle gösterin.
+\end{enumerate}
+
+\begin{sozkutu}
+``LDA'nın çıktısı bizden bağımsız: üç haber grubunu (uzay, görsel, tıp/sohbet) sözlüklerinden otomatik ayırt etti. Aynı kodu kendi PDF makale koleksiyonunuza yöneltebilirsiniz --- sadece veri kaynağını değiştirin, gerisi aynı.''
+\end{sozkutu}
+
+\begin{ipucukutu}
+``Türkçe çalışıyor mu?'' sorusu gelir. Cevap: ``Stop-word listesi İngilizce; Türkçe için kendi listenizi vermeniz lazım. Claude'a `Türkçe stop-word listesi ekle' deyin --- yapar.''
+\end{ipucukutu}
+
+\begin{zamankutu}
+\textbf{Zaman daralırsa:} Demo'yu önceden çalıştırın; sadece çıktıyı ve bar grafiğini gösterip yorumlayın.
+\end{zamankutu}
+
+% =====================================================================
+\uygulamabasi{5}{PNG'den TikZ vektörüne: görsel kalite}{11:43--11:55 · 12 dk}
+\hedefbar{Düşük kaliteli bir görseli tek promptla yayın kalitesine yükseltmek.}
+
+\subsection*{Canlı demo akışı}
+\begin{enumerate}[leftmargin=*, itemsep=2pt]
+  \item \texttt{!\ uv run kod/04\_dusuk\_dpi\_ornek.py} (\texttt{gorseller/ornek\_dusuk\_dpi.png} oluşur).
+  \item Görseli ekranda açın. ``Hangi sorunlar var?'' diye sorun. Beklenen cevaplar:
+  \begin{itemize}[leftmargin=*, itemsep=1pt]
+    \item Eksen etiketi yok.
+    \item Başlık yok.
+    \item Pikselli (60 DPI).
+    \item Çok az bin (8 tane), dağılım kayboldu.
+  \end{itemize}
+  \item \textbf{Prompt 4}'ü yapıştırın. Claude Code \texttt{gorseller/ornek\_tikz.tex} yazar.
+  \item \texttt{!\ cd gorseller \&\& pdflatex ornek\_tikz.tex} --- PDF üretsin.
+  \item İki görseli yan yana açın: \texttt{ornek\_dusuk\_dpi.png} ve \texttt{ornek\_tikz.pdf}.
+\end{enumerate}
+
+\begin{sozkutu}
+``Aynı veriden iki çıktı: solda 60 DPI'lık PNG, yakınlaştığımda pikseller çıkıyor, ne anlam taşıdığını bilmiyorum. Sağda TikZ vektör --- istediğim kadar büyüteyim kenarlar net; etiketler Türkçe, başlık açık, ortalama çizgisi bilgi veriyor. Yayına gidecek olan budur.''
+\end{sozkutu}
+
+\begin{ipucukutu}
+TikZ derlemesini canlı yapmak istemezseniz \texttt{gorseller/ornek\_tikz.pdf} önceden derlenmiş hazır. ``Önceden derledim'' demek tamamen meşrudur.
+\end{ipucukutu}
+
+\begin{zamankutu}
+\textbf{Zaman daralırsa:} TikZ kodunu Claude'a yazdırın ama derlemeyi atlayın; önceden derlenmiş PDF'i gösterin.
+\end{zamankutu}
+
+% =====================================================================
+\uygulamabasi{6}{Verisi olmayan grafiği TikZ'e çevirmek}{11:51--11:57 · 6 dk}
+\hedefbar{Sadece PNG varken aynı grafiği TikZ kaynak koduyla yeniden çizmek; ``başka makaledeki grafik'' problemi.}
+
+\subsection*{Canlı demo akışı}
+\begin{enumerate}[leftmargin=*, itemsep=2pt]
+  \item \texttt{!\ ls input/} --- \texttt{verisiz\_grafik.png} dosyasını gösterin (önceden hazır).
+  \item Görseli açın; üstteki sayı etiketlerini gösterin: ``Veri yok ama \emph{noktaların değerleri} görselin üstünde yazılı.''
+  \item \textbf{Prompt 9}'u yapıştırın. Claude \texttt{gorseller/verisiz\_tikz.tex} yazar.
+  \item \texttt{!\ cd gorseller \&\& pdflatex verisiz\_tikz.tex}; PDF'i açın.
+  \item Önce/sonra'yı yan yana koyup karşılaştırın.
+\end{enumerate}
+
+\begin{sozkutu}
+``Bu akış literatür taramasında çok değerli. Bir makaledeki grafiği kendi tezinizin görsel diline tercüme edebilirsiniz --- aynı bilgiyi taşır, ama \emph{kaynak kodu sizdedir}, renk paletinizdedir, ince ayarı sizdedir. Tabii atıfı koymayı unutmayın.''
+\end{sozkutu}
+
+\begin{ipucukutu}
+Sayı etiketi olmayan grafiklerde Claude değerleri \emph{tahmin} eder. Promptta ``0,01 hassasiyetle eksene göre tahmin et'' gibi yönlendirme yaparsanız daha iyi sonuç verir. Bunu canlı demoda söyleyin.
+\end{ipucukutu}
+
+\begin{zamankutu}
+\textbf{Zaman daralırsa:} Demo'yu önceden yapın; sadece prompt'u ve önce/sonra görselini gösterip yorumlayın.
+\end{zamankutu}
+
+% =====================================================================
+\section{Kapanış --- 11:57--12:00 (3 dk)}
+
+\subsection*{Üç kritik mesajla bitirin}
+\begin{enumerate}[leftmargin=*, itemsep=4pt]
+  \item \textbf{Sorumluluk sizdedir.} Claude Code bir asistandır, ortak yazar değil. Çıktıyı kontrol etmek, doğrulamak, bilimsel sağlamlığını garanti etmek size aittir.
+  \item \textbf{Şeffaflık zorunludur.} ICMJE, Nature, Elsevier 2024 politikaları AI kullanımının yöntemde belirtilmesini istiyor. ``Şu analiz Claude Code ile taslaklandı, yazar tarafından doğrulandı.''
+  \item \textbf{Hassas veriyi yüklemeyin.} Hasta verisi, yayımlanmamış sonuç, telifli figür --- hiçbir AI aracına yüklemeyin.
+\end{enumerate}
+
+\begin{sozkutu}
+``Bugün gösterdiğim akışın tamamı ücretsiz katmanlarla denenebilir. Yarın sabah terminalinizi açın, kendi tezinizin bir veri parçasıyla aynı beş adımı yapın --- ezberden değil, kullanarak öğreniyorsunuz. Sorularınızı kahve arasında alabilirim.''
+\end{sozkutu}
+
+% =====================================================================
+\section*{Hızlı referans kartı}
+
+\subsection*{Atlanabilir parçalar (önem sırasıyla)}
+\begin{enumerate}[leftmargin=*, itemsep=1pt]
+  \item Mermaid canlı render (önceden render edilmişe geçin) --- 2--3 dk kazanır.
+  \item Uygulama 1'de \texttt{dataclass} yapısı tartışması --- 1--2 dk.
+  \item Uygulama 4'te bar grafiği detayı (sadece çıktıyı yorumlayın) --- 2 dk.
+\end{enumerate}
+
+\subsection*{Fazla zaman kalırsa}
+\begin{enumerate}[leftmargin=*, itemsep=1pt]
+  \item Katılımcılardan birinin kendi promptunu/verisini ekrana yansıtıp birlikte iyileştirin.
+  \item Prompt 8 (Markdown rapor) gösterin --- atölye çıktısının raporlanması.
+  \item \texttt{/init} komutunu çalıştırıp \texttt{CLAUDE.md}'nin nasıl üretildiğini gösterin.
+\end{enumerate}
+
+\subsection*{Sık sorulan sorular ve kısa cevaplar}
+\textbf{``Bu hangi modeli kullanıyor?''}\\
+Sonnet veya Opus; \texttt{/model} ile değiştirilebilir. Bu demoda fark gözle görülür değil.\\[2mm]
+\textbf{``Türkçe çalışıyor mu?''}\\
+Evet --- promptları Türkçe yazıyorum, kod yorumlarını Türkçe istiyorum, çıktı düzgün geliyor. Tek dikkat: değişken adlarını \texttt{snake\_case} ve Latin alfabesinde isteyin.\\[2mm]
+\textbf{``Ücretli mi?''}\\
+Ücretsiz kullanım limiti var; akademik aboneliğe yıllık plan. Atölye için ücretsiz katman yeterli.\\[2mm]
+\textbf{``Mermaid yerine Graphviz/dot olur mu?''}\\
+Olur --- aynı promptla Claude'a `dot' dili yazdırırsanız. Mermaid yaygın olduğu için tercih edildi.
+
+\vspace{6mm}
+\begin{center}
+\textit{\textbf{Veriyle düşün, yapay zekâyla üret.}}
+\end{center}
+
+\end{document}
